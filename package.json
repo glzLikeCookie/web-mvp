@@ -1,0 +1,18 @@
+{
+  "name": "ai-mingli-web-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI命理师网页端 MVP",
+  "dependencies": {
+    "better-sqlite3": "^11.9.1"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "eval": "node scripts/eval_runner.js",
+    "check:provider": "node scripts/check_provider.js",
+    "logs:summary": "node scripts/log_summary.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

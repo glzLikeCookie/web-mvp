@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: ai-mingli-web-mvp
+    runtime: node
+    rootDir: web-mvp
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATA_DIR
+        value: /var/data
+      - key: LOG_DIR
+        value: /var/data/logs
+      - key: DEEPSEEK_API_KEY
+        sync: false
+    disk:
+      name: ai-mingli-data
+      mountPath: /var/data
+      sizeGB: 1

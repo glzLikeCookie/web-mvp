@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/sessions.db
+logs/*.ndjson
+.DS_Store
+Thumbs.db

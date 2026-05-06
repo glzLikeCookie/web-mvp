@@ -1,0 +1,2326 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>AI命理师</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#e6c882;--gold-d:rgba(230,200,130,.35);--gold-b:rgba(230,200,130,.18);--gold-bg:rgba(230,200,130,.05);--bg:#080c14;--card:rgba(255,255,255,.028);--text:#f0e6d3;--text-d:rgba(240,230,211,.55);--text-f:rgba(240,230,211,.28);--g:#4ade80;--p:#818cf8;--o:#fb923c;--fn:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+html,body{font-family:var(--fn);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* top bar */
+.tb{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,20,.97);backdrop-filter:blur(24px);border-bottom:1px solid var(--gold-b);padding:11px 20px 9px;display:flex;flex-direction:column;align-items:center;}
+.tb-t{font-size:18px;font-weight:700;color:var(--gold);letter-spacing:2px;display:flex;align-items:center;gap:6px}
+.tb-d{font-size:13px;color:var(--text-f);margin-top:2px;display:flex;align-items:center;gap:6px}
+.tt{position:fixed;top:56px;left:0;right:0;z-index:200;background:rgba(8,12,20,.98);backdrop-filter:blur(24px);border-bottom:1px solid rgba(230,200,130,.08);display:flex;padding:0 16px;gap:2px}
+.tt>div{flex:1;padding:11px 4px 9px;text-align:center;font-size:13px;color:var(--text-f);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.tt>div.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:600}
+.pg{display:none;min-height:100vh}
+.pg.on{display:block}
+
+/* ===== PAGE1 ===== */
+.p1-inner{padding:110px 16px 100px;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.pc{background:var(--card);border:1px solid var(--gold-b);border-radius:15px;padding:15px}
+.ph{display:flex;align-items:center;gap:5px;margin-bottom:10px}
+.ph-ic{font-size:13px}
+.ph-t{font-size:12px;color:var(--text-d)}
+.bg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:11px}
+.bc{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:9px;padding:7px 3px;text-align:center}
+.bl{font-size:10px;color:var(--text-f);margin-bottom:2px}
+.bv{font-size:14px;color:var(--gold);font-weight:600}
+.bi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px}
+.bi>input,.bi>select{background:#0a1422;border:1.5px solid var(--gold-b);border-radius:7px;padding:6px 8px;color:var(--text);font-size:12px;width:100%;font-family:var(--fn);transition:border-color .2s}
+.bi>input:focus{outline:none;border-color:var(--gold)}
+.bi>input::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(1) saturate(2) hue-rotate(5deg)}
+select.bi-s{appearance:none;-webkit-appearance:none;background:#0a1422 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5L9 0z' fill='%23e6c882' fill-opacity='.5'/%3E%3C/svg%3E") right 8px center/9px no-repeat;padding-right:24px;cursor:pointer}
+select.bi-s:focus{outline:none;border-color:var(--gold)}
+select.bi-s option{background:#0a1422;color:var(--gold)}
+.bt{width:100%;padding:8px;background:rgba(230,200,130,.07);border:1px solid rgba(230,200,130,.22);border-radius:8px;color:var(--gold);font-size:12px;cursor:pointer;transition:background .2s}
+.bt:hover{background:rgba(230,200,130,.14)}
+.bi-checkbox{display:flex;align-items:center;gap:4px}
+.bi-checkbox input[type="checkbox"]{width:14px;height:14px;accent-color:var(--gold);}
+.bi-checkbox label{font-size:12px;color:var(--text);}
+.result-block{margin-top:15px;padding-top:15px;border-top:1px solid rgba(230,200,130,.09)}
+.result-title{font-size:14px;color:var(--gold);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.result-title::before{content:"•";font-size:16px}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv-grid div{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:8px}
+.kv-grid .key{font-size:11px;color:var(--text-f);margin-bottom:2px}
+.kv-grid .value{font-size:13px;color:var(--text);}
+.pill-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.pill-grid div{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:6px 4px;text-align:center}
+.pill-grid .label{font-size:10px;color:var(--text-f);margin-bottom:2px}
+.pill-grid .value{font-size:12px;color:var(--gold);font-weight:600}
+.year-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.year-grid div{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:6px 4px;text-align:center}
+.year-grid .year{font-size:10px;color:var(--text-f);margin-bottom:2px}
+.card-nav-btn{padding:6px 12px;background:rgba(230,200,130,.07);border:1px solid rgba(230,200,130,.22);border-radius:6px;color:var(--text);font-size:12px;cursor:pointer;transition:all .2s}
+.card-nav-btn:hover{background:rgba(230,200,130,.14)}
+.card-nav-btn.on{background:rgba(230,200,130,.18);border-color:var(--gold);color:var(--gold)}
+.card{animation:fadeIn .3s ease-in-out}@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.year-grid .pillar{font-size:12px;color:var(--gold);font-weight:600}
+.five-elements-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.five-elements-grid div{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:6px 4px;text-align:center}
+.five-elements-grid .label{font-size:10px;color:var(--text-f);margin-bottom:2px}
+.five-elements-grid .value{font-size:12px;color:var(--gold);font-weight:600}
+.luck-grid-horizontal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.luck-grid-horizontal .luck-item{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:10px 8px;text-align:center}
+.luck-grid-horizontal .age-range{font-size:10px;color:var(--text-f);margin-bottom:4px}
+.luck-grid-horizontal .pillar{font-size:14px;color:var(--gold);font-weight:600}
+.event-grid{display:flex;flex-direction:column;gap:8px}
+.event-item{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:10px}
+.event-item .title{font-size:13px;color:var(--gold);font-weight:600;margin-bottom:4px}
+.event-item .summary{font-size:11px;color:var(--text-d);margin-bottom:4px;line-height:1.5}
+.event-item .evidence{font-size:10px;color:var(--text-f);line-height:1.4}
+.analysis-content{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:12px;font-size:12px;color:var(--text-d);line-height:1.6}
+.chat-container{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:12px}
+.chat-messages{max-height:400px;overflow-y:auto;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.chat-message{display:flex;flex-direction:column;max-width:80%}
+.chat-message.user{align-self:flex-end}
+.chat-message.ai{align-self:flex-start}
+.chat-message .message-content{padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.5}
+.chat-message.user .message-content{background:rgba(230,200,130,.15);color:var(--text)}
+.chat-message.ai .message-content{background:rgba(255,255,255,.03);color:var(--text-d)}
+.chat-input{display:flex;align-items:center}
+.anchor-actions{margin-top:10px;display:flex;justify-content:flex-end}
+.secondary-btn{background:rgba(230,200,130,.03);border:1px solid rgba(230,200,130,.15);color:var(--text-d);}
+.secondary-btn:hover{background:rgba(230,200,130,.08);color:var(--text);}
+.mtw{padding:0}
+.mt{display:flex;background:rgba(255,255,255,.018);border:1px solid var(--gold-b);border-radius:10px;padding:3px;gap:2px}
+.mt>button{flex:1;padding:6px 2px;border-radius:7px;background:transparent;border:none;color:var(--text-f);font-size:11px;cursor:pointer;transition:all .2s}
+.mt>button.on{background:rgba(230,200,130,.11);color:var(--gold);font-weight:600}
+.qc{display:flex;gap:5px;flex-wrap:wrap}
+.cp{background:rgba(230,200,130,.038);border:1px solid rgba(230,200,130,.09);border-radius:20px;padding:4px 11px;font-size:11px;color:var(--text-d);cursor:pointer;transition:all .2s;white-space:nowrap}
+.cp:hover{background:rgba(230,200,130,.1);color:var(--gold);border-color:rgba(230,200,130,.22)}
+.cs{flex:1;min-height:180px;overflow-y:auto;padding-bottom:6px}
+.cs::-webkit-scrollbar{width:2px}
+.cs::-webkit-scrollbar-thumb{background:rgba(230,200,130,.14)}
+.mg{display:flex;flex-direction:column;margin-bottom:11px;animation:fa .25s ease}
+.mg.us{align-items:flex-end}
+.mg.aii{align-items:flex-start}
+@keyframes fa{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.bbl{max-width:82%;padding:9px 13px;border-radius:15px;font-size:13.5px;line-height:1.75}
+.mg.us .bbl{background:linear-gradient(135deg,#e6c882,#d4a853);color:#0a0e1a;border-radius:15px 15px 3px 15px;font-weight:500}
+.mg.aii .bbl{background:rgba(255,255,255,.038);border:1px solid rgba(230,200,130,.09);color:rgba(240,230,211,.88);border-radius:15px 15px 15px 3px}
+.tl{display:block;color:rgba(240,230,211,.33);font-size:11px;margin-bottom:5px}
+.ti{display:flex;gap:4px;padding:2px 0}
+.ti span{width:5px;height:5px;background:rgba(230,200,130,.43);border-radius:50%;animation:tb 1.2s infinite}
+.ti span:nth-child(2){animation-delay:.17s}
+.ti span:nth-child(3){animation-delay:.34s}
+@keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.es{text-align:center;padding:28px 0}
+.es-g{font-size:34px;margin-bottom:9px;opacity:.32}
+.es-t{font-size:14px;color:var(--text-d);margin-bottom:5px}
+.es-s{font-size:12px;color:var(--text-f);line-height:1.7}
+.ia{position:fixed;bottom:0;left:0;right:0;z-index:150;padding:0 16px max(12px,env(safe-area-inset-bottom))}
+.iw{max-width:520px;margin:0 auto;background:#0d1626;border:1.5px solid rgba(230,200,130,.2);border-radius:22px;display:flex;align-items:flex-end;padding:4px 4px 4px 16px;transition:border-color .2s,box-shadow .2s}
+.iw:focus-within{border-color:rgba(230,200,130,.44);box-shadow:0 0 0 3px rgba(230,200,130,.04),0 4px 20px rgba(0,0,0,.4)}
+.iw textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:14px;line-height:1.5;resize:none;max-height:110px;min-height:24px;font-family:var(--fn);padding:5px 0;caret-color:var(--gold)}
+.iw textarea::placeholder{color:rgba(230,200,130,.23)}
+.bs{width:36px;height:36px;flex-shrink:0;background:linear-gradient(135deg,#e6c882,#c9983a);border:none;border-radius:50%;color:#0a0e1a;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(230,200,130,.24);transition:all .2s;margin-left:4px}
+.bs:hover{transform:scale(1.07);box-shadow:0 3px 16px rgba(230,200,130,.4)}
+.bs:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.im{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:6px auto 0;padding:0 4px}
+.ch{font-size:10px;color:rgba(230,200,130,.17)}
+.fc{font-size:10px;color:rgba(230,200,130,.24)}
+.fc.warn{color:#ff7070}
+
+/* ===== PAGE2 ===== */
+.p2-inner{max-width:480px;margin:0 auto;padding:120px 16px 30px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.dh{text-align:center;padding:20px 16px 6px}
+.dh-orn{font-size:38px;opacity:.13;position:relative;display:block;margin-bottom:8px}
+.dh-t{font-size:26px;font-weight:700;color:var(--gold);letter-spacing:2px}
+.dh-s{font-size:12px;color:var(--text-d);margin-top:5px;line-height:1.6}
+.ca{width:100%;background:rgba(230,200,130,.022);border:1px solid rgba(230,200,130,.09);border-radius:18px;padding:22px 20px;display:flex;justify-content:center}
+.cr{display:flex;align-items:flex-end;gap:18px}
+.cvs{font-size:12px;color:var(--text-f);padding-bottom:26px;font-weight:600}
+.cu{display:flex;flex-direction:column;align-items:center;gap:5px}
+.cu svg{width:62px;height:auto;display:block}
+@keyframes tcu{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-52px) rotate(17deg)}50%{transform:translateY(-72px) rotate(-21deg)}70%{transform:translateY(-36px) rotate(9deg)}85%{transform:translateY(-9px) rotate(-4deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes lb{0%{transform:translateY(0)}40%{transform:translateY(-13px)}70%{transform:translateY(0)}85%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+.cu.th svg{animation:tcu 1.5s ease-in-out}
+.cu.ln svg{animation:lb .4s ease-out}
+.cl{font-size:11px;color:var(--text-f)}
+.cr2{font-size:13px;color:var(--gold);font-weight:600;min-height:17px;text-align:center}
+.tdots{display:flex;gap:12px;align-items:center}
+.tdot{width:10px;height:10px;border-radius:50%;background:rgba(230,200,130,.1);border:1px solid rgba(230,200,130,.2);transition:all .32s}
+.tdot.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 8px rgba(230,200,130,.4)}
+.rc{width:100%;min-height:76px;background:rgba(230,200,130,.045);border:1px solid rgba(230,200,130,.13);border-radius:15px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.re{font-size:12px;color:var(--text-f)}
+.rt{font-size:30px;font-weight:700}
+.rt.y{color:var(--g)}
+.rt.i{color:var(--p)}
+.rt.x{color:var(--o)}
+.rd{font-size:13px;color:var(--text-d)}
+.ri{font-size:12px;color:rgba(240,230,211,.44);font-style:italic;max-width:290px;text-align:center}
+.il{font-size:11px;color:var(--text-f);margin-top:4px}
+.gc{width:100%;background:rgba(255,255,255,.02);border:1px solid rgba(230,200,130,.07);border-radius:13px;padding:13px 15px}
+.gt{font-size:12px;color:var(--gold);margin-bottom:9px;font-weight:600;display:flex;align-items:center;gap:4px}
+.gs{display:flex;flex-direction:column;gap:7px}
+.gs>div{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--text-d);line-height:1.5}
+.gn{width:17px;height:17px;border-radius:50%;background:rgba(230,200,130,.09);border:1px solid rgba(230,200,130,.2);color:var(--gold);font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ry{color:var(--g)}
+.ri2{color:var(--p)}
+.rx{color:var(--o)}
+.di{width:100%}
+.dt{width:100%;background:rgba(255,255,255,.036);border:1px solid rgba(230,200,130,.13);border-radius:11px;padding:11px 13px;color:var(--text);font-size:13px;font-family:var(--fn);resize:none;min-height:58px;margin-bottom:9px;transition:border-color .2s}
+.dt:focus{outline:none;border-color:rgba(230,200,130,.38)}
+.dt::placeholder{color:rgba(230,200,130,.21)}
+.br{width:100%;padding:13px;background:linear-gradient(135deg,#e6c882,#c9983a);border:none;border-radius:11px;color:#0a0e1a;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 15px rgba(230,200,130,.2);transition:all .2s;letter-spacing:4px}
+.br:hover{transform:translateY(-1px);box-shadow:0 6px 19px rgba(230,200,130,.3)}
+.br:disabled{opacity:.4;cursor:not-allowed}
+.to{position:fixed;inset:0;background:rgba(8,12,20,.72);z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+.to.on{display:flex}
+.to-t{font-size:16px;color:var(--gold);font-weight:600}
+.sc{font-size:78px;animation:sf .27s linear infinite}
+@keyframes sf{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* ===== PAGE3 ===== */
+.p3-inner{max-width:520px;margin:0 auto;padding:68px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.ih{text-align:center;padding:18px 16px 4px}
+.ih-o{font-size:34px;margin-bottom:7px}
+.ih-t{font-size:22px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.ih-s{font-size:11px;color:var(--text-d);margin-top:4px}
+
+/* 神仙 tab */
+.deity-tab-wrap{position:relative}
+.deity-tab-btn{width:100%;padding:11px 16px;background:var(--card);border:1px solid var(--gold-b);border-radius:12px;color:var(--gold);font-size:13px;font-family:var(--fn);cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all .2s}
+.deity-tab-btn:hover{background:rgba(230,200,130,.08)}
+.deity-tab-arrow{font-size:10px;transition:transform .2s}
+.deity-tab-btn.open .deity-tab-arrow{transform:rotate(180deg)}
+.deity-tab-panel{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:rgba(10,15,28,.98);border:1px solid var(--gold-b);border-radius:12px;overflow:hidden;z-index:100;backdrop-filter:blur(16px)}
+.deity-tab-panel.open{display:block}
+.deity-tab-item{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;border-bottom:1px solid rgba(230,200,130,.06);transition:background .2s}
+.deity-tab-item:last-child{border-bottom:none}
+.deity-tab-item:hover{background:rgba(230,200,130,.06)}
+.deity-tab-item.sel{background:rgba(230,200,130,.1)}
+.deity-tab-icon{font-size:22px}
+.deity-tab-img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.deity-tab-info{}
+.deity-tab-name{font-size:13px;color:var(--text-d);font-weight:600}
+.deity-tab-desc{font-size:10px;color:var(--text-f)}
+.deity-tab-sel{margin-left:auto;font-size:13px;color:var(--gold)}
+
+/* 选中神明大图展示 */
+.deity-showcase{position:relative;width:100%;display:flex;justify-content:center;padding:8px 0}
+.deity-img-wrap{position:relative;width:300px;height:400px;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.5);transition:all .3s;background:linear-gradient(135deg, #e6c882, #c9983a);padding:2px;}
+.deity-img-wrap img{width:100%;height:100%;object-fit:contain;display:block;background-color:#fff;border-radius:45px;}
+.deity-fb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:76px}
+.deity-show-name{text-align:center;margin-top:8px;font-size:20px;color:var(--gold);font-weight:700;letter-spacing:1px}
+.deity-show-sub{text-align:center;font-size:12px;color:var(--text-d);margin-top:4px}
+
+/* 香炉 */
+.urn-stage{display:flex;flex-direction:column;align-items:center;padding:0px 0}
+.inc-scene{position:relative;width:280px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-top:0px}
+
+/* 烟雾 */
+.sm{position:absolute;top:0;left:50%;transform:translateX(-50%);width:60px;height:80px;pointer-events:none;opacity:0;transition:opacity .6s;z-index:2}
+.sm.on{opacity:1}
+.sp{position:absolute;bottom:0;border-radius:50%;background:rgba(230,200,130,.22);width:5px;height:5px;animation:smr 3.4s ease-out infinite}
+.sp:nth-child(1){left:8px}
+.sp:nth-child(2){left:20px;animation-delay:.65s;width:4px;height:4px}
+.sp:nth-child(3){left:33px;animation-delay:1.35s}
+.sp:nth-child(4){left:14px;animation-delay:2s;width:4px}
+.sp:nth-child(5){left:27px;animation-delay:2.7s;width:3px}
+@keyframes smr{0%{opacity:.55;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-88px) translateX(12px) scale(2.9)}}
+
+/* 三根香：香根在底部，火苗在顶部 */
+.sticks{position:absolute;top: 130px;left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:flex-end;z-index:3}
+/* 每根香: position:relative 作为基准 */
+.su{display:flex;flex-direction:column;align-items:center;position:relative}
+/* 香身容器: 固定高度100%,让sun/sbg从底部叠起 */
+.sbw{position:absolute;bottom:0;width:5px;height:100%}
+/* 未燃段: 从底部向上生长,随progress减少 */
+.sun{position:absolute;bottom:0;width:5px;border-radius:2px 2px 0 0;background:linear-gradient(to top,#c9983a,#e6c882 60%);transition:height .9s linear}
+/* 已燃段(灰烬): 跟随火苗一起下移,长度固定 */
+.sbg{position:absolute;bottom:0;width:5px;border-radius:2px 2px 0 0;background:linear-gradient(to bottom,#2a2a2a,#555 85%);transition:bottom .9s linear, height .3s linear}
+/* 火苗: bottom=未燃高度,紧贴香头上端,随香身同步下移 */
+.fl{position:absolute;left:50%;transform:translateX(-50%);transition:bottom .9s linear,opacity .5s;z-index:5;pointer-events:none}
+.fl-core{width:8px;height:14px;background:radial-gradient(ellipse at 50% 80%,#fff 0%,#ffe066 22%,#ff9500 52%,transparent 100%);border-radius:50% 50% 38% 38%;animation:fw .38s ease-in-out infinite alternate}
+.fl-glow{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,rgba(255,165,0,.6),transparent 70%);position:absolute;top:-5px;left:-5px;animation:fg .38s ease-in-out infinite alternate}
+@keyframes fw{from{transform:scaleX(1) scaleY(1)}to{transform:scaleX(.82) scaleY(1.15)}}
+@keyframes fg{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.38)}}
+.us{position:relative;z-index:1;margin-top:-4px}
+.bpw{width:220px;margin:9px auto 0;display:none}
+.bpw.on{display:block}
+.bpl{display:flex;justify-content:space-between;font-size:11px;color:var(--text-f);margin-bottom:5px}
+.bb{width:100%;height:3px;background:rgba(230,200,130,.09);border-radius:2px;overflow:hidden}
+.bf{height:100%;background:linear-gradient(to right,#c9983a,#e6c882,#ff8c00);border-radius:2px;width:100%;transition:width .9s linear}
+.bti{display:flex;justify-content:space-between;font-size:10px;color:var(--text-f);margin-top:3px}
+.bc2{text-align:center;padding:14px;display:none}
+.bc2.on{display:block}
+.bc2-ic{font-size:30px;margin-bottom:7px}
+.bc2-t{font-size:13px;color:var(--gold);font-weight:600;margin-bottom:4px}
+.bc2-s{font-size:12px;color:var(--text-d)}
+.inc-btn-wrap{padding:0px 4px 20px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.bi2{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#c9600a,#a84f08);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 15px rgba(201,96,10,.24);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.bi2:hover{transform:translateY(-1px);box-shadow:0 6px 19px rgba(201,96,10,.34)}
+.bi2:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.bi2.rs{background:rgba(230,200,130,.09);border:1px solid rgba(230,200,130,.28);color:var(--gold);box-shadow:none}
+.bi2-ic{font-size:15px}
+.bi2-txt{letter-spacing:.5px}
+.in-t{font-size:10px;color:var(--text-f);text-align:center}
+</style>
+</head>
+
+<body>
+<div class="tb"><div class="tb-t">☯️ 御策司</div><div class="tb-d"><span id="lunarDate">丙午年四月廿四</span><span>·</span><span id="gregorianDate">2026年4月21日</span></div></div>
+<div class="tt">
+  <div class="active" id="tab-chat" onclick="switchTab('chat')">🔮 命理问答</div>
+  <div id="tab-divine" onclick="switchTab('divine')">🎲 日常抉择</div>
+  <div id="tab-incense" onclick="switchTab('incense')">🔥 上香供奉</div>
+</div>
+
+<!-- PAGE1 -->
+<div class="pg on" id="page-chat">
+<div class="p1-inner">
+  <div class="pc">
+    <div class="ph"><span class="ph-ic">📋</span><span class="ph-t">命盘信息</span></div>
+    <div class="bg">
+      <div class="bc"><div class="bl">年柱</div><div class="bv" id="baYear">—</div></div>
+      <div class="bc"><div class="bl">月柱</div><div class="bv" id="baMonth">—</div></div>
+      <div class="bc"><div class="bl">日柱</div><div class="bv" id="baDay">—</div></div>
+      <div class="bc"><div class="bl">时柱</div><div class="bv" id="baHour">—</div></div>
+    </div>
+    <div class="bi">
+      <input type="text" id="name" placeholder="姓名（可不填）" class="bi-i">
+      <select id="calendarType" class="bi-s">
+        <option value="solar">阳历</option>
+        <option value="lunar">阴历</option>
+      </select>
+      <select id="gender" class="bi-s">
+        <option value="male">🙎 男</option><option value="female">🙍‍♀️ 女</option>
+      </select>
+    </div>
+    <div class="bi">
+      <input type="date" id="birthDate" value="1995-06-15" class="bi-i">
+      <input type="time" id="birthTime" value="08:10" class="bi-i">
+      <select id="birthHour" class="bi-s">
+        <option value="">时辰</option><option value="0">子 23-1时</option><option value="1">丑 1-3时</option><option value="2">寅 3-5时</option><option value="3">卯 5-7时</option><option value="4">辰 7-9时</option><option value="5">巳 9-11时</option><option value="6" selected>午 11-13时</option><option value="7">未 13-15时</option><option value="8">申 15-17时</option><option value="9">酉 17-19时</option><option value="10">戌 19-21时</option><option value="11">亥 21-23时</option>
+      </select>
+    </div>
+    <div class="bi">
+      <input type="number" id="longitude" value="121.47" step="0.01" placeholder="出生地经度" class="bi-i">
+      <div class="bi-checkbox">
+        <input type="checkbox" id="useTrueSolar" checked>
+        <label for="useTrueSolar">真太阳时修正</label>
+      </div>
+      <button class="bt" onclick="updateBaZi()">🔮 更新命盘</button>
+    </div>
+    <div class="bi" id="lunarDateRow" style="display: none;">
+      <input type="number" id="lunarYear" value="1995" min="1900" max="2100" placeholder="农历年" class="bi-i">
+      <input type="number" id="lunarMonth" value="1" min="1" max="12" placeholder="农历月" class="bi-i">
+      <input type="number" id="lunarDay" value="25" min="1" max="30" placeholder="农历日" class="bi-i">
+    </div>
+    <div class="bi" id="lunarLeapLabel" style="display: none;">
+      <div class="bi-checkbox">
+        <input type="checkbox" id="isLeapMonth">
+        <label for="isLeapMonth">闰月</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="mtw">
+    <div class="mt">
+      <button class="on" onclick="setMode('bazi',this)">🔮 八字命盘</button>
+      <button onclick="setMode('career',this)">💼 职业规划</button>
+      <button onclick="setMode('love',this)">💕 姻缘合盘</button>
+      <button onclick="setMode('fortune',this)">📅 今日运势</button>
+    </div>
+  </div>
+
+  <div class="qc" id="quickQuestions">
+    <span class="cp" onclick="askQuick(this.textContent)">我的命格特点是什么？</span>
+    <span class="cp" onclick="askQuick(this.textContent)">今年事业运如何？</span>
+    <span class="cp" onclick="askQuick(this.textContent)">我的姻缘什么时候来？</span>
+    <span class="cp" onclick="askQuick(this.textContent)">适合做什么工作？</span>
+  </div>
+
+  <!-- 详细结果显示区域 -->
+  <div class="pc" id="detailedResults" style="display: none;">
+    <div class="ph"><span class="ph-ic">📊</span><span class="ph-t">详细命盘分析</span></div>
+    
+    <!-- 卡片切换导航 -->
+    <div class="card-nav" style="display: flex; gap: 8px; margin: 16px 0; padding: 0 12px;">
+      <button class="card-nav-btn on" onclick="switchCard('card1')">命盘信息</button>
+      <button class="card-nav-btn" onclick="switchCard('card2')">五行大运</button>
+      <button class="card-nav-btn" onclick="switchCard('card3')">事件锚点</button>
+      <button class="card-nav-btn" onclick="switchCard('card4')">先天能力</button>
+      <button class="card-nav-btn" onclick="switchCard('card5')">近未来信号</button>
+      <button class="card-nav-btn" onclick="switchCard('card6')">会话解答</button>
+    </div>
+    
+    <!-- 卡片1: 命盘信息填写页面 -->
+    <div class="card" id="card1">
+    <!-- 四柱 -->
+    <div class="result-block">
+      <div class="result-title">四柱</div>
+      <div id="pillars-table">等待生成</div>
+    </div>
+    
+    <!-- 命格分析 -->
+    <div class="result-block">
+      <div class="result-title">命格分析</div>
+      <div class="analysis-content" id="mingge-analysis">等待分析</div>
+    </div>
+    
+    <!-- 事业运势分析 -->
+    <div class="result-block">
+      <div class="result-title">事业运势分析</div>
+      <div class="analysis-content" id="career-analysis">等待分析</div>
+    </div>
+    </div>
+    
+    <!-- 卡片2: 五行统计，大运，流年 -->
+    <div class="card" id="card2" style="display: none;">
+    <!-- 五行统计 -->
+    <div class="result-block">
+      <div class="result-title">五行统计</div>
+      <div class="five-elements-grid" id="elements-grid">等待生成</div>
+    </div>
+    
+    <!-- 大运 -->
+    <div class="result-block">
+      <div class="result-title">大运</div>
+      <div class="luck-grid-horizontal" id="luck-grid">等待生成</div>
+    </div>
+    </div>
+    
+    <!-- 卡片3: 过去事件锚点 -->
+    <div class="card" id="card3" style="display: none;">
+    <!-- 年份选择 -->
+    <div class="result-block">
+      <div class="result-title">选择时间范围</div>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <select id="timeRangeType" style="background:#0a1422;border:1px solid var(--gold-b);border-radius:6px;padding:6px 12px;color:var(--text);font-size:12px;font-family:var(--fn);">
+          <option value="year">按年份</option>
+          <option value="decade">按十年</option>
+        </select>
+        <select id="yearSelect" style="background:#0a1422;border:1px solid var(--gold-b);border-radius:6px;padding:6px 12px;color:var(--text);font-size:12px;font-family:var(--fn);">
+          <!-- 动态生成年份选项 -->
+        </select>
+        <button class="bt small" onclick="updateAnchorsByTime()" style="padding: 4px 12px; font-size: 11px;">更新锚点</button>
+      </div>
+    </div>
+    
+    <!-- 过去事件锚点 -->
+    <div class="result-block">
+      <div class="result-title">过去事件锚点</div>
+      <div class="event-grid" id="anchor-grid">等待生成</div>
+      <div class="anchor-actions">
+        <button class="bt secondary-btn" id="submit-anchors-btn">提交过去事件锚点</button>
+      </div>
+    </div>
+    </div>
+    
+    <!-- 卡片4: 先天能力 -->
+    <div class="card" id="card4" style="display: none;">
+    <!-- 先天能力 -->
+    <div class="result-block">
+      <div class="result-title">先天能力</div>
+      <div class="event-grid" id="event-grid">等待生成</div>
+    </div>
+    </div>
+    
+    <!-- 卡片5: 近未来信号 -->
+    <div class="card" id="card5" style="display: none;">
+    <!-- 近未来信号 -->
+    <div class="result-block">
+      <div class="result-title">近未来信号</div>
+      <div class="event-grid" id="future-grid">等待生成</div>
+    </div>
+    </div>
+    
+    <!-- 卡片6: 会话解答 -->
+    <div class="card" id="card6" style="display: none;">
+    <!-- 会话解答 -->
+    <div class="result-block">
+      <div class="result-title">会话解答</div>
+      <div class="chat-container" id="chat-container">
+        <div class="chat-messages" id="chat-messages">
+          <!-- 聊天消息将在这里显示 -->
+        </div>
+      </div>
+    </div>
+    </div>
+    </div>
+  </div>
+  
+  <div class="cs" id="chatArea">
+    <div class="es" id="emptyState">
+      <div class="es-g">☯️</div>
+      <div class="es-t">静心·问事</div>
+      <div class="es-s">输入你的问题<br>或点击上方快捷问题开始</div>
+    </div>
+  </div>
+</div>
+
+<!-- 固定底部输入框 -->
+<div class="ia">
+  <div class="iw">
+    <textarea id="msgInput" rows="1" placeholder="问命理、事业、姻缘、财运..." maxlength="300" oninput="autoResize(this);updateCharHint()" onkeydown="handleKey(event)"></textarea>
+    <button class="bs" id="sendBtn" onclick="sendMessage()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7L12 2L8 12L7 7L2 7Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+  <div class="im">
+    <span class="ch" id="charHint"></span>
+    <span class="fc" id="freeCounter">今日免费次数：3 / 3</span>
+  </div>
+</div>
+</div>
+
+<!-- PAGE2 -->
+<div class="pg" id="page-divine">
+<div class="p2-inner">
+
+  <div class="ca">
+    <div class="cr">
+      <div class="cu" id="cup1">
+        <svg viewBox="0 0 60 60"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(180,130,50,.4)"/><stop offset="100%" stop-color="rgba(150,100,30,.2)"/></linearGradient></defs><path d="M30 10 L15 20 L10 45 L20 55 L40 55 L50 45 L45 20 Z" fill="url(#cg)" stroke="rgba(200,150,50,.6)" stroke-width="1.5"/><ellipse cx="30" cy="55" rx="15" ry="3" fill="rgba(0,0,0,.3)"/></svg>
+        <div class="cl">杯 ①</div>
+        <div class="cr2" id="cupResult1"></div>
+      </div>
+      <div class="cvs">VS</div>
+      <div class="cu" id="cup2">
+        <svg viewBox="0 0 60 60"><path d="M30 10 L15 20 L10 45 L20 55 L40 55 L50 45 L45 20 Z" fill="url(#cg)" stroke="rgba(200,150,50,.6)" stroke-width="1.5"/><ellipse cx="30" cy="55" rx="15" ry="3" fill="rgba(0,0,0,.3)"/></svg>
+        <div class="cl">杯 ②</div>
+        <div class="cr2" id="cupResult2"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tdots">
+    <div class="tdot" id="dot1"></div>
+    <div class="tdot" id="dot2"></div>
+    <div class="tdot" id="dot3"></div>
+  </div>
+  <div class="rc" id="divineResultCard">
+    <div class="re">请先输入问题，再点击下方「请示」按钮</div>
+  </div>
+  <div class="gc">
+    <div class="gt">📖 掷杯流程</div>
+    <div class="gs">
+      <div><div class="gn">①</div><div>在心中默念你的问题，越具体越好</div></div>
+      <div><div class="gn">②</div><div>点击下方「请示」按钮，双手捧杯，心中保持虔诚</div></div>
+      <div><div class="gn">③</div><div>重复3次：<span class="ry">🌟 阳杯=吉</span> / <span class="ri2">🌙 阴杯=凶</span> / <span class="rx">😄 笑杯=重新请示</span></div></div>
+      <div><div class="gn">④</div><div>综合3次结果，给出神谕解读</div></div>
+    </div>
+  </div>
+  <div class="di">
+    <textarea class="dt" id="divineQuestion" rows="2" placeholder="在此输入你的抉择问题，例如：我和前任还有缘分吗？"></textarea>
+    <div style="display:flex; gap:10px; margin-top:10px">
+      <button class="br" style="flex:1" id="btnThrow" onclick="startDivine()">🙏 請 示</button>
+      <button class="br rs" style="flex:1" onclick="resetDivine()">🔄 重置</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE3 -->
+<div class="pg" id="page-incense">
+<div class="p3-inner">
+
+  <!-- 标题 -->
+  <div class="ih">
+    <div class="ih-o">🔥</div>
+    <div class="ih-t">上香供奉</div>
+    <div class="ih-s">选择神明 · 燃香祈愿 · 心诚则灵</div>
+  </div>
+
+  <!-- 神仙下拉选卡（选中后 Tab 收起，显示选中神明大图） -->
+  <div class="deity-tab-wrap">
+    <button class="deity-tab-btn" id="deityTabBtn" onclick="toggleDeityPanel()">
+      <span id="deityTabLabel">🧧 财神</span>
+      <span class="deity-tab-arrow">▼</span>
+    </button>
+    <div class="deity-tab-panel" id="deityTabPanel">
+      <div class="deity-tab-item sel" onclick="pickDeity('caishen',this)">
+        <img class="deity-tab-img" src="/data/img/财神.png" alt="财神" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="deity-fb" style="display:none">🧧</div>
+        <div class="deity-tab-info"><div class="deity-tab-name">财神</div><div class="deity-tab-desc">招财进宝 · 1分钟</div></div>
+        <span class="deity-tab-sel">✓</span>
+      </div>
+      <div class="deity-tab-item" onclick="pickDeity('wushen',this)">
+        <img class="deity-tab-img" src="/data/img/武神.png" alt="武神" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="deity-fb" style="display:none">⚔️</div>
+        <div class="deity-tab-info"><div class="deity-tab-name">武神</div><div class="deity-tab-desc">镇宅护身 · 1分钟</div></div>
+        <span class="deity-tab-sel"></span>
+      </div>
+      <div class="deity-tab-item" onclick="pickDeity('yinyuan',this)">
+        <img class="deity-tab-img" src="/data/img/月老（姻缘神）.png" alt="月老" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="deity-fb" style="display:none">💕</div>
+        <div class="deity-tab-info"><div class="deity-tab-name">月老</div><div class="deity-tab-desc">姻缘天定 · 1分钟</div></div>
+        <span class="deity-tab-sel"></span>
+      </div>
+      <div class="deity-tab-item" onclick="pickDeity('yuhuang',this)">
+        <img class="deity-tab-img" src="/data/img/玉皇大帝.png" alt="玉皇大帝" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="deity-fb" style="display:none">👑</div>
+        <div class="deity-tab-info"><div class="deity-tab-name">玉皇大帝</div><div class="deity-tab-desc">万神之主 · 1分钟</div></div>
+        <span class="deity-tab-sel"></span>
+      </div>
+      <div class="deity-tab-item" onclick="pickDeity('rulai',this)">
+        <img class="deity-tab-img" src="/data/img/如来.png" alt="如来" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="deity-fb" style="display:none">☸️</div>
+        <div class="deity-tab-info"><div class="deity-tab-name">如来</div><div class="deity-tab-desc">慈悲为怀 · 1分钟</div></div>
+        <span class="deity-tab-sel"></span>
+      </div>
+      <div class="deity-tab-item" onclick="pickDeity('guanyin',this)">
+        <img class="deity-tab-img" src="/data/img/观世音.png" alt="观世音" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="deity-fb" style="display:none">🪷</div>
+        <div class="deity-tab-info"><div class="deity-tab-name">观世音</div><div class="deity-tab-desc">大慈大悲 · 1分钟</div></div>
+        <span class="deity-tab-sel"></span>
+      </div>
+      <div class="deity-tab-item" onclick="pickDeity('mazu',this)">
+        <img class="deity-tab-img" src="/data/img/妈祖.png" alt="妈祖" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="deity-fb" style="display:none">🌊</div>
+        <div class="deity-tab-info"><div class="deity-tab-name">妈祖</div><div class="deity-tab-desc">海上女神 · 1分钟</div></div>
+        <span class="deity-tab-sel"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 选中神明大图展示 -->
+  <div class="deity-showcase" id="deityShowcase">
+    <div class="deity-img-wrap" id="deityImgWrap">
+      <img id="deityShowImg" src="/data/img/财神.png" alt="财神">
+      <div class="deity-fb" id="deityShowFb" style="display:none">🧧</div>
+    </div>
+    
+  </div>
+
+  <!-- 香炉 + 香的视觉（香头朝上） -->
+  <div class="urn-stage">
+    <div class="inc-scene">
+      <div class="sm" id="smokeWrap">
+        <div class="sp"></div><div class="sp"></div><div class="sp"></div><div class="sp"></div><div class="sp"></div>
+      </div>
+      <!-- 香：香根(bottom=0) 固定，火苗(top=totalH) 随燃烧向下移 -->
+      <div class="sticks" id="sticksCluster">
+        <div class="su" id="stick1" data-h="90">
+          <div class="sbg" id="s1b" style="height:0px"></div>
+          <div class="sun" id="s1u" style="height:90px"></div>
+          <div class="fl" id="f1" style="bottom:90px">
+            <div class="fl-core"></div>
+            <div class="fl-glow"></div>
+          </div>
+        </div>
+        <div class="su" id="stick2" data-h="80">
+          <div class="sbg" id="s2b" style="height:0px"></div>
+          <div class="sun" id="s2u" style="height:80px"></div>
+          <div class="fl" id="f2" style="bottom:80px">
+            <div class="fl-core"></div>
+            <div class="fl-glow"></div>
+          </div>
+        </div>
+        <div class="su" id="stick3" data-h="85">
+          <div class="sbg" id="s3b" style="height:0px"></div>
+          <div class="sun" id="s3u" style="height:85px"></div>
+          <div class="fl" id="f3" style="bottom:85px">
+            <div class="fl-core"></div>
+            <div class="fl-glow"></div>
+          </div>
+        </div>
+      </div>
+      <!-- 香炉 -->
+      <svg class="us" viewBox="0 0 240 110">
+        <ellipse cx="120" cy="102" rx="72" ry="7" fill="rgba(0,0,0,.34)"/>
+        <path d="M36 52 Q28 82 52 92 L188 92 Q212 82 204 52 Z" fill="rgba(160,80,20,.74)" stroke="rgba(200,140,50,.34)" stroke-width="1.5"/>
+        <path d="M50 66 Q120 76 190 66" stroke="rgba(200,140,50,.17)" stroke-width="1" fill="none"/>
+        <path d="M42 78 Q120 86 198 78" stroke="rgba(200,140,50,.14)" stroke-width="1" fill="none"/>
+        <ellipse cx="120" cy="52" rx="84" ry="20" fill="rgba(90,44,10,.84)" stroke="rgba(200,140,50,.29)" stroke-width="1.5"/>
+        <ellipse cx="120" cy="52" rx="72" ry="15" fill="rgba(55,25,5,.94)"/>
+        <ellipse cx="120" cy="32" rx="66" ry="14" fill="rgba(130,65,15,.64)" stroke="rgba(200,140,50,.21)" stroke-width="1.2"/>
+        <path d="M36 56 Q12 50 18 68 Q24 82 44 74" fill="rgba(160,80,20,.54)" stroke="rgba(200,140,50,.2)" stroke-width="1.2"/>
+        <path d="M204 56 Q228 50 222 68 Q216 82 196 74" fill="rgba(160,80,20,.54)" stroke="rgba(200,140,50,.2)" stroke-width="1.2"/>
+        <ellipse cx="120" cy="50" rx="66" ry="13" fill="rgba(190,170,145,.27)"/>
+        <line x1="108" y1="58" x2="108" y2="48" stroke="rgba(180,160,135,.39)" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="120" y1="60" x2="120" y2="49" stroke="rgba(180,160,135,.39)" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="132" y1="59" x2="132" y2="50" stroke="rgba(180,160,135,.39)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <!-- 燃香进度 -->
+    <div class="bpw" id="burnProgressWrap">
+      <div class="bpl"><span id="burnDeityLabel">🧧 财神</span><span id="burnPct">100%</span></div>
+      <div class="bb"><div class="bf" id="burnBarFill"></div></div>
+      <div class="bti"><span id="burnElapsed">可随时上香</span><span id="burnRemaining"></span></div>
+    </div>
+  </div>
+
+  <!-- 燃尽提示 -->
+  <div class="bc2" id="burnComplete">
+    <div class="bc2-ic">🕯️</div>
+    <div class="bc2-t">香已燃尽</div>
+    <div class="bc2-s">神明已收到你的诚心供奉</div>
+  </div>
+
+  <!-- 上香按钮 -->
+  <div class="inc-btn-wrap">
+    <button class="bi2" id="btnIncense" onclick="lightIncense()">
+      <span class="bi2-ic">🔥</span>
+      <span class="bi2-txt" id="btnIncenseTxt">上香供奉</span>
+    </button>
+    <div class="in-t">燃香期间不可更换神明</div>
+  </div>
+</div>
+</div>
+
+<!-- 圣杯投掷遮罩 -->
+<div class="to" id="throwOverlay">
+  <div class="sc">🎲</div>
+  <div class="to-t" id="throwOverlayText">心中默念问题...</div>
+</div>
+
+<script>
+var state={mode:"bazi",messages:[],freeCount:3,usedCount:0,baziData:null,typing:false};
+var divineState={throwCount:0,results:[],question:"",isThowing:false};
+var incenseState={burning:false,progress:100,selectedDeity:"caishen",startTime:null,duration:60000,timerId:null,deityPanelOpen:false};
+var INCENSE_TYPES={caishen:{name:"财神",duration:60000,icon:"🧧",src:"/data/img/财神.png",sub:"招财进宝"},wushen:{name:"武神",duration:60000,icon:"⚔️",src:"/data/img/武神.png",sub:"镇宅护身"},yinyuan:{name:"月老",duration:60000,icon:"💕",src:"/data/img/月老（姻缘神）.png",sub:"姻缘天定"},yuhuang:{name:"玉皇大帝",duration:60000,icon:"👑",src:"/data/img/玉皇大帝.png",sub:"万神之主"},rulai:{name:"如来",duration:60000,icon:"☸️",src:"/data/img/如来.png",sub:"慈悲为怀"},guanyin:{name:"观世音",duration:60000,icon:"🪷",src:"/data/img/观世音.png",sub:"大慈大悲"},mazu:{name:"妈祖",duration:60000,icon:"🌊",src:"/data/img/妈祖.png",sub:"海上女神"}};
+var STORAGE_KEY="incense_burn_v2";
+
+function switchTab(page){
+  var pages=document.querySelectorAll(".pg");
+  for(var i=0;i<pages.length;i++)pages[i].classList.remove("on");
+  var tabs=document.querySelectorAll(".tt>div");
+  for(var j=0;j<tabs.length;j++)tabs[j].classList.remove("active");
+  document.getElementById("page-"+page).classList.add("on");
+  document.getElementById("tab-"+page).classList.add("active");
+  if(page==="incense")restoreIncenseState();
+  closeDeityPanel();
+}
+
+/* ========== 神仙 Tab ========== */
+function toggleDeityPanel(){
+  if(incenseState.burning)return;
+  var panel=document.getElementById("deityTabPanel");
+  var btn=document.getElementById("deityTabBtn");
+  if(incenseState.deityPanelOpen){
+    panel.classList.remove("open");
+    btn.classList.remove("open");
+    incenseState.deityPanelOpen=false;
+  }else{
+    panel.classList.add("open");
+    btn.classList.add("open");
+    incenseState.deityPanelOpen=true;
+  }
+}
+
+function closeDeityPanel(){
+  var panel=document.getElementById("deityTabPanel");
+  var btn=document.getElementById("deityTabBtn");
+  panel.classList.remove("open");
+  btn.classList.remove("open");
+  incenseState.deityPanelOpen=false;
+}
+
+function pickDeity(type,el){
+  if(incenseState.burning)return;
+  incenseState.selectedDeity=type;
+  var cfg=INCENSE_TYPES[type];
+  // 更新 tab 显示
+  document.getElementById("deityTabLabel").textContent=cfg.icon+" "+cfg.name;
+  // 更新列表选中状态
+  var items=document.querySelectorAll(".deity-tab-item");
+  for(var i=0;i<items.length;i++){
+    items[i].classList.remove("sel");
+    items[i].querySelector(".deity-tab-sel").textContent="";
+  }
+  el.classList.add("sel");
+  el.querySelector(".deity-tab-sel").textContent="✓";
+  // 更新大图展示
+  var imgEl=document.getElementById("deityShowImg");
+  var fbEl=document.getElementById("deityShowFb");
+  imgEl.src=cfg.src;
+  imgEl.alt=cfg.name;
+  imgEl.style.display="block";
+  fbEl.style.display="none";
+  imgEl.onerror=function(){this.style.display="none";fbEl.style.display="flex";fbEl.textContent=cfg.icon;};
+  // deity name removed from DOM
+  // deity sub removed from DOM;
+  // 更新香炉上标签
+  document.getElementById("burnDeityLabel").textContent=cfg.icon+" "+cfg.name;
+  closeDeityPanel();
+}
+
+/* ========== 香燃烧视觉更新 ========== */
+/*
+  香根在底部(bottom=0)，香头在顶部(top方向)。
+  .sun  (金黄色未燃段): bottom:0, height = progress/100 * totalH  → 随燃烧从底部向上缩短
+  .sbg  (灰烬已燃段): bottom:0, height = (1-progress/100) * totalH  → 随燃烧从底部向上延伸
+  .fl   (火苗): top = progress/100 * totalH, bottom:auto  → 火苗从顶部(香头)向下移
+*/
+function updateStickVisual(n,progress){
+  var el=document.getElementById("stick"+n);
+  var totalH=parseInt(el.getAttribute("data-h"))||80;
+  var unburntH=Math.round((progress/100)*totalH);
+  // 香灰固定长度
+  var ashLength=15;
+  document.getElementById("s"+n+"u").style.height=unburntH+"px";
+  
+  // 香灰跟随火苗一起下移，长度固定
+  var ashEl=document.getElementById("s"+n+"b");
+  ashEl.style.height=ashLength+"px";
+  ashEl.style.bottom=(unburntH-ashLength)+"px";
+  
+  var flameEl=document.getElementById("f"+n);
+  if(flameEl){
+    // 火苗紧贴香头上端(bottom=未燃高度),随香身同步下移
+    flameEl.style.bottom=unburntH+"px";
+    flameEl.style.opacity=progress>0?"1":"0";
+  }
+}
+
+function resetSticksUI(progress){
+  progress=progress||100;
+  for(var n=1;n<=3;n++)updateStickVisual(n,progress);
+}
+
+/* ========== localStorage 快照 ========== */
+function saveIncenseSnapshot(){
+  var snap={burning:incenseState.burning,progress:incenseState.progress,selectedDeity:incenseState.selectedDeity,startTime:incenseState.startTime,duration:incenseState.duration,savedAt:Date.now()};
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(snap));}catch(e){}
+}
+
+function loadIncenseSnapshot(){
+  try{var raw=localStorage.getItem(STORAGE_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}
+}
+
+function clearIncenseSnapshot(){try{localStorage.removeItem(STORAGE_KEY);}catch(e){}}
+
+function formatRemaining(ms){
+  var m=Math.floor(ms/60000);
+  var h=Math.floor(m/60);
+  var mr=m%60;
+  if(h>0)return"剩余 "+h+"小时 "+mr+"分";
+  return"剩余 "+m+"分";
+}
+
+/* ========== 恢复状态 ========== */
+function restoreIncenseState(){
+  var snap=loadIncenseSnapshot();
+  if(!snap||!snap.burning){resetSticksUI(100);hideBurnUI();return;}
+  var elapsed=Date.now()-snap.startTime;
+  var nowProgress=Math.max(0,100-(elapsed/snap.duration)*100);
+  if(nowProgress<=0){showBurnComplete();clearIncenseSnapshot();return;}
+  incenseState.burning=true;
+  incenseState.progress=nowProgress;
+  incenseState.startTime=Date.now()-elapsed;
+  incenseState.duration=snap.duration;
+  incenseState.selectedDeity=snap.selectedDeity;
+  var cfg=INCENSE_TYPES[snap.selectedDeity];
+  resetSticksUI(nowProgress);
+  document.getElementById("burnPct").textContent=Math.round(nowProgress)+"%";
+  document.getElementById("burnBarFill").style.width=nowProgress+"%";
+  document.getElementById("burnElapsed").textContent=formatRemaining(Math.max(0,snap.duration-elapsed));
+  document.getElementById("burnDeityLabel").textContent=cfg.icon+" "+cfg.name;
+  document.getElementById("deityTabLabel").textContent=cfg.icon+" "+cfg.name;
+  // 选中大图
+  var imgEl=document.getElementById("deityShowImg");
+  var fbEl=document.getElementById("deityShowFb");
+  imgEl.src=cfg.src;imgEl.alt=cfg.name;imgEl.style.display="block";fbEl.style.display="none";
+  imgEl.onerror=function(){this.style.display="none";fbEl.style.display="flex";fbEl.textContent=cfg.icon;};
+  // deity name removed from DOM
+  // deity sub removed from DOM+(!incenseState.burning?"":" · 燃烧中");
+  // 禁用 Tab 按钮
+  document.getElementById("deityTabBtn").disabled=true;
+  document.getElementById("deityTabBtn").style.opacity=".5";
+  document.getElementById("btnIncense").disabled=true;
+  document.getElementById("btnIncenseTxt").textContent="🕯️ 燃香中...";
+  document.getElementById("btnIncense").classList.remove("rs");
+  document.getElementById("burnProgressWrap").classList.add("on");
+  document.getElementById("burnComplete").classList.remove("on");
+  startBurnAnimation();
+}
+
+function hideBurnUI(){
+  document.getElementById("burnProgressWrap").classList.remove("on");
+  document.getElementById("burnComplete").classList.remove("on");
+  document.getElementById("btnIncense").disabled=false;
+  document.getElementById("btnIncense").classList.remove("rs");
+  document.getElementById("btnIncenseTxt").textContent="上香供奉";
+  document.getElementById("deityTabBtn").disabled=false;
+  document.getElementById("deityTabBtn").style.opacity="1";
+  document.getElementById("burnElapsed").textContent="可随时上香";
+}
+
+/* ========== 点燃香 ========== */
+function lightIncense(){
+  if(incenseState.burning)return;
+  var type=incenseState.selectedDeity;
+  var cfg=INCENSE_TYPES[type];
+  var duration=cfg?cfg.duration:3600000;
+  incenseState.burning=true;
+  incenseState.progress=100;
+  incenseState.startTime=Date.now();
+  incenseState.duration=duration;
+  resetSticksUI(100);
+  document.getElementById("smokeWrap").classList.add("on");
+  document.getElementById("burnProgressWrap").classList.add("on");
+  document.getElementById("burnComplete").classList.remove("on");
+  document.getElementById("btnIncense").disabled=true;
+  document.getElementById("btnIncenseTxt").textContent="🕯️ 燃香中...";
+  document.getElementById("btnIncense").classList.remove("rs");
+  document.getElementById("deityTabBtn").disabled=true;
+  document.getElementById("deityTabBtn").style.opacity=".5";
+  document.getElementById("burnPct").textContent="100%";
+  document.getElementById("burnBarFill").style.width="100%";
+  // deity sub removed from DOM+" · 燃烧中";
+  saveIncenseSnapshot();
+  startBurnAnimation();
+}
+
+function startBurnAnimation(){
+  if(incenseState.timerId){cancelAnimationFrame(incenseState.timerId);incenseState.timerId=null;}
+  var startTime=incenseState.startTime;
+  var duration=incenseState.duration;
+  var lastSec=-1;
+  function tick(){
+    if(!incenseState.burning)return;
+    var elapsed=Date.now()-startTime;
+    var remaining=Math.max(0,100-(elapsed/duration)*100);
+    incenseState.progress=remaining;
+    document.getElementById("burnPct").textContent=Math.round(remaining)+"%";
+    document.getElementById("burnBarFill").style.width=remaining+"%";
+    document.getElementById("burnElapsed").textContent=formatRemaining(Math.max(0,duration-elapsed));
+    for(var n=1;n<=3;n++)updateStickVisual(n,remaining);
+    if(remaining>0){
+      incenseState.timerId=requestAnimationFrame(tick);
+      var currSec=Math.floor(elapsed/1000);
+      if(currSec!==lastSec){lastSec=currSec;saveIncenseSnapshot();}
+    }else{burnComplete();}
+  }
+  incenseState.timerId=requestAnimationFrame(tick);
+}
+
+function burnComplete(){
+  incenseState.burning=false;
+  incenseState.progress=0;
+  if(incenseState.timerId){cancelAnimationFrame(incenseState.timerId);incenseState.timerId=null;}
+  for(var n=1;n<=3;n++){
+    updateStickVisual(n,0);
+    var flameEl=document.getElementById("f"+n);
+    if(flameEl)flameEl.style.opacity="0";
+  }
+  document.getElementById("smokeWrap").classList.remove("on");
+  document.getElementById("burnPct").textContent="0%";
+  document.getElementById("burnBarFill").style.width="0%";
+  document.getElementById("burnElapsed").textContent="香已燃尽";
+  // deity sub removed from DOM
+  clearIncenseSnapshot();
+  document.getElementById("burnProgressWrap").classList.remove("on");
+  document.getElementById("burnComplete").classList.add("on");
+  var btn=document.getElementById("btnIncense");
+  btn.disabled=false;
+  btn.classList.add("rs");
+  btn.querySelector(".bi2-txt").textContent="再次上香";
+  document.getElementById("deityTabBtn").disabled=false;
+  document.getElementById("deityTabBtn").style.opacity="1";
+}
+
+/* ========== 页面可见性 ========== */
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&incenseState.burning){saveIncenseSnapshot();}
+  else if(!document.hidden&&incenseState.burning){
+    var snap=loadIncenseSnapshot();
+    if(snap&&snap.burning){
+      var elapsed=Date.now()-snap.startTime;
+      var nowP=Math.max(0,100-(elapsed/snap.duration)*100);
+      if(nowP<=0){burnComplete();}
+      else{
+        incenseState.progress=nowP;
+        document.getElementById("burnPct").textContent=Math.round(nowP)+"%";
+        document.getElementById("burnBarFill").style.width=nowP+"%";
+        for(var n=1;n<=3;n++)updateStickVisual(n,nowP);
+        document.getElementById("burnElapsed").textContent=formatRemaining(Math.max(0,snap.duration-elapsed));
+      }
+    }
+  }
+});
+window.addEventListener("beforeunload",function(){if(incenseState.burning)saveIncenseSnapshot();});
+
+/* ========== 农历 ========== */
+var TGL=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+var DZL=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+var LM=["正","二","三","四","五","六","七","八","九","十","冬","腊"];
+var LD=["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+var LDATA={2024:[2,[2,10]],2025:[0,[1,29]],2026:[0,[2,17]],2027:[6,[2,6]],2028:[0,[1,26]],2029:[0,[2,13]],2030:[0,[2,3]],2031:[0,[1,23]],2032:[0,[2,11]]};
+function getLunar(date){
+  var y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+  var data=LDATA[y];if(!data)return y+"年";
+  var lm=data[0],sM=data[1][0],sD=data[1][1];
+  var sp=new Date(y,sM-1,sD);
+  var diff=Math.round((date-sp)/86400000);
+  if(diff<0)return(y-1)+"年腊月";
+  var month=1,day=diff+1;
+  for(var i=1;i<=(lm||12);i++){
+    var md=(i%2===0)?30:29;
+    if(i===2&&lm)md=29;if(i===12)md=30;
+    if(day>md){day-=md;month++;}else break;
+  }
+  var gy=y-4;
+  var pref=TGL[((gy)%10+10)%10]+DZL[((gy)%12+12)%12]+"年";
+  var mn=(lm&&month>lm)?"闰"+LM[month-2]:LM[month-1];
+  return pref+mn+(LD[day-1]||day);
+}
+function initDateDisplay(){
+  var now=new Date();
+  document.getElementById("gregorianDate").textContent=now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日";
+  document.getElementById("lunarDate").textContent=getLunar(now);
+}
+
+/* ========== 八字 ========== */
+var TG=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+var DZ=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+var WX={"甲":"木","乙":"木","丙":"火","丁":"火","戊":"土","己":"土","庚":"金","辛":"金","壬":"水","癸":"水"};
+function calcBaZi(ds,h){
+  h=h||12;var d=new Date(ds);
+  var y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate();
+  var yO=y-1984;
+  var year=TG[(yO+10)%10]+DZ[(yO+12)%12];
+  var mB=[2,4,6,8,0,2,4,6,8,0][(yO+10)%10];
+  var month=TG[(mB+m-1)%10]+DZ[m%12];
+  var dO=Math.floor((Date.UTC(y,m-1,day)-Date.UTC(1984,0,6))/86400000);
+  var dG=TG[(dO+10)%10];
+  var dS=dG+DZ[(dO+12)%12];
+  var hI=Math.floor((h+1)/2)%12;
+  var hB=[0,2,4,6,8,0,2,4,6,8,0][TG.indexOf(dG)];
+  var hS=TG[(hB+Math.floor((h+1)/2))%10]+DZ[hI];
+  return{year:year,month:month,day:dS,hour:hS,wx:WX[dG]};
+}
+// 日期类型切换逻辑
+document.getElementById('calendarType').addEventListener('change', function() {
+  var type = this.value;
+  var solarRow = document.getElementById('birthDate').parentElement;
+  var lunarRow = document.getElementById('lunarDateRow');
+  var leapLabel = document.getElementById('lunarLeapLabel');
+  
+  if (type === 'solar') {
+    solarRow.style.display = 'grid';
+    lunarRow.style.display = 'none';
+    leapLabel.style.display = 'none';
+  } else {
+    solarRow.style.display = 'none';
+    lunarRow.style.display = 'grid';
+    leapLabel.style.display = 'block';
+  }
+});
+
+// 八字排盘核心函数
+const STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+const BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+const STEM_ELEMENTS = ["木", "木", "火", "火", "土", "土", "金", "金", "水", "水"];
+const STEM_POLARITY = ["阳", "阴", "阳", "阴", "阳", "阴", "阳", "阴", "阳", "阴"];
+
+const HIDDEN_STEMS = {
+  子: ["癸"],
+  丑: ["己", "癸", "辛"],
+  寅: ["甲", "丙", "戊"],
+  卯: ["乙"],
+  辰: ["戊", "乙", "癸"],
+  巳: ["丙", "戊", "庚"],
+  午: ["丁", "己"],
+  未: ["己", "丁", "乙"],
+  申: ["庚", "壬", "戊"],
+  酉: ["辛"],
+  戌: ["戊", "辛", "丁"],
+  亥: ["壬", "甲"],
+};
+
+const ELEMENT_ORDER = ["木", "火", "土", "金", "水"];
+const YEAR_START_STEM = { 0: 2, 1: 4, 2: 6, 3: 8, 4: 0, 5: 2, 6: 4, 7: 6, 8: 8, 9: 0 };
+const PRINCIPAL_TERM_NAMES = ["立春", "惊蛰", "清明", "立夏", "芒种", "小暑", "立秋", "白露", "寒露", "立冬", "大雪", "小寒"];
+const TERM_C_21 = [3.87, 5.63, 4.81, 5.52, 5.678, 7.108, 7.5, 7.646, 8.318, 7.438, 7.18, 5.4055];
+const TERM_MONTHS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1];
+
+const TEN_GOD_LABELS = {
+  same: { samePolarity: "比肩", diffPolarity: "劫财" },
+  generate: { samePolarity: "食神", diffPolarity: "伤官" },
+  control: { samePolarity: "偏财", diffPolarity: "正财" },
+  beControlled: { samePolarity: "七杀", diffPolarity: "正官" },
+  beGenerated: { samePolarity: "偏印", diffPolarity: "正印" },
+};
+
+const CHINESE_MONTH_NAMES = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月"];
+const CHINESE_DAY_NAMES = [
+  "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+  "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+  "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十",
+];
+
+const NAYIN = [
+  "海中金", "炉中火", "大林木", "路旁土", "剑锋金", "山头火", "涧下水", "城头土", "白蜡金", "杨柳木",
+  "泉中水", "屋上土", "霹雳火", "松柏木", "长流水", "砂中金", "山下火", "平地木", "壁上土", "金箔金",
+  "覆灯火", "天河水", "大驿土", "钗钏金", "桑柘木", "大溪水", "沙中土", "天上火", "石榴木", "大海水",
+];
+
+const FLOW_MONTH_NAMES = ["寅月", "卯月", "辰月", "巳月", "午月", "未月", "申月", "酉月", "戌月", "亥月", "子月", "丑月"];
+
+const CALIBRATION = {
+  sourceProfile: "baseline-standard",
+  notes: [
+    "当前不是 china95 的一比一回归版本，而是为后续对齐准备好的可校准结构。",
+    "如果要逐项对齐，请把样例生日、性别、真太阳时开关、目标结果页截图整理成回归样本。",
+    "优先校准三块：节气边界、起运换算口径、神煞覆盖表。",
+  ],
+  termExceptions: {
+    2026: { 3: -1, 9: 1 },
+  },
+  luck: {
+    monthFactorFromDays: 4,
+    dayDivisorForMonths: 30,
+    minStartAge: 1,
+  },
+  shensha: {
+    peachMap: { 申: "酉", 子: "酉", 辰: "酉", 寅: "卯", 午: "卯", 戌: "卯", 亥: "子", 卯: "子", 未: "子", 巳: "午", 酉: "午", 丑: "午" },
+    yimaMap: { 申: "寅", 子: "寅", 辰: "寅", 寅: "申", 午: "申", 戌: "申", 亥: "巳", 卯: "巳", 未: "巳", 巳: "亥", 酉: "亥", 丑: "亥" },
+    huagaiMap: { 申: "辰", 子: "辰", 辰: "辰", 寅: "戌", 午: "戌", 戌: "戌", 亥: "未", 卯: "未", 未: "未", 巳: "丑", 酉: "丑", 丑: "丑" },
+    tianyiMap: { 甲: ["丑", "未"], 戊: ["丑", "未"], 庚: ["丑", "未"], 乙: ["子", "申"], 己: ["子", "申"], 丙: ["亥", "酉"], 丁: ["亥", "酉"], 壬: ["卯", "巳"], 癸: ["卯", "巳"], 辛: ["寅", "午"] },
+    wenchangMap: { 甲: "巳", 乙: "午", 丙: "申", 丁: "酉", 戊: "申", 己: "酉", 庚: "亥", 辛: "子", 壬: "寅", 癸: "卯" },
+  },
+};
+
+function stemIndex(stem) {
+  return STEMS.indexOf(stem);
+}
+
+function branchIndex(branch) {
+  return BRANCHES.indexOf(branch);
+}
+
+function elementOfStem(stem) {
+  return STEM_ELEMENTS[stemIndex(stem)];
+}
+
+function polarityOfStem(stem) {
+  return STEM_POLARITY[stemIndex(stem)];
+}
+
+function generateElement(element) {
+  return ELEMENT_ORDER[(ELEMENT_ORDER.indexOf(element) + 1) % 5];
+}
+
+function controlledElement(element) {
+  return ELEMENT_ORDER[(ELEMENT_ORDER.indexOf(element) + 2) % 5];
+}
+
+function cyclical(index) {
+  return STEMS[(index % 10 + 10) % 10] + BRANCHES[(index % 12 + 12) % 12];
+}
+
+function formatDate(date) {
+  const y = date.getFullYear();
+  const m = `${date.getMonth() + 1}`.padStart(2, "0");
+  const d = `${date.getDate()}`.padStart(2, "0");
+  const hh = `${date.getHours()}`.padStart(2, "0");
+  const mm = `${date.getMinutes()}`.padStart(2, "0");
+  return `${y}-${m}-${d} ${hh}:${mm}`;
+}
+
+function formatDateOnly(date) {
+  const y = date.getFullYear();
+  const m = `${date.getMonth() + 1}`.padStart(2, "0");
+  const d = `${date.getDate()}`.padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function parseBirth(dateValue, timeValue) {
+  const [year, month, day] = dateValue.split("-").map(Number);
+  const [hour, minute] = timeValue.split(":").map(Number);
+  return new Date(year, month - 1, day, hour, minute, 0);
+}
+
+function addDuration(date, years, months, days) {
+  const next = new Date(date.getTime());
+  next.setFullYear(next.getFullYear() + years);
+  next.setMonth(next.getMonth() + months);
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+function parseChineseMonthDay(parts) {
+  const monthRaw = parts.month || "";
+  const dayRaw = parts.day || "";
+  const isLeap = monthRaw.startsWith("闰");
+  const monthName = isLeap ? monthRaw.slice(1) : monthRaw;
+  const month = CHINESE_MONTH_NAMES.indexOf(monthName) + 1;
+  const day = /^\d+$/.test(dayRaw) ? Number(dayRaw) : CHINESE_DAY_NAMES.indexOf(dayRaw) + 1;
+  return { month, day, isLeap, monthRaw, dayRaw };
+}
+
+function solarTermDay(year, orderIndex) {
+  const y = year % 100;
+  let day = Math.floor(y * 0.2422 + TERM_C_21[orderIndex]) - Math.floor((y - 1) / 4);
+  const yearFix = CALIBRATION.termExceptions[year];
+  if (yearFix && yearFix[orderIndex] !== undefined) day += yearFix[orderIndex];
+  return day;
+}
+
+function getPrincipalTermsForYear(year) {
+  return PRINCIPAL_TERM_NAMES.map((name, index) => {
+    const month = TERM_MONTHS[index];
+    const actualYear = month === 1 ? year + 1 : year;
+    const date = new Date(actualYear, month - 1, solarTermDay(actualYear, index), 12, 0, 0);
+    return { name, date };
+  });
+}
+
+function getChineseParts(date) {
+  const fmt = new Intl.DateTimeFormat("zh-u-ca-chinese", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const parts = fmt.formatToParts(date);
+  const bag = {};
+  parts.forEach((part) => {
+    if (part.type !== "literal") bag[part.type] = part.value;
+  });
+  return bag;
+}
+
+function parseChineseLunarParts(date) {
+  const parts = getChineseParts(date);
+  const { month, day, isLeap, monthRaw, dayRaw } = parseChineseMonthDay(parts);
+  const relatedYearRaw = parts.relatedYear || "";
+  return {
+    year: Number(relatedYearRaw),
+    month,
+    day,
+    isLeap,
+    label: `${relatedYearRaw}年${monthRaw}${dayRaw}`,
+  };
+}
+
+function lunarToSolar(lunarYear, lunarMonth, lunarDay, isLeapMonth, timeValue) {
+  const [hour, minute] = timeValue.split(":").map(Number);
+  const start = new Date(lunarYear - 1, 10, 1, hour, minute, 0);
+  const end = new Date(lunarYear + 1, 2, 1, hour, minute, 0);
+
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const probe = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour, minute, 0);
+    const lunar = parseChineseLunarParts(probe);
+    if (
+      lunar.year === lunarYear &&
+      lunar.month === lunarMonth &&
+      lunar.day === lunarDay &&
+      lunar.isLeap === isLeapMonth
+    ) {
+      return probe;
+    }
+  }
+  return null;
+}
+
+function applyTrueSolar(date, longitude, enabled) {
+  if (!enabled) return new Date(date.getTime());
+  const offsetMinutes = Math.round((Number(longitude) - 120) * 4);
+  return new Date(date.getTime() + offsetMinutes * 60 * 1000);
+}
+
+function getMonthIndex(date) {
+  const year = date.getFullYear();
+  const termsCurrent = getPrincipalTermsForYear(year);
+  const currentLichun = termsCurrent[0].date;
+
+  if (date < currentLichun) {
+    const termsPrev = getPrincipalTermsForYear(year - 1);
+    for (let i = termsPrev.length - 1; i >= 0; i -= 1) {
+      if (date >= termsPrev[i].date) return i;
+    }
+    return 11;
+  }
+
+  for (let i = termsCurrent.length - 1; i >= 0; i -= 1) {
+    if (date >= termsCurrent[i].date) return i;
+  }
+  return 0;
+}
+
+function getNearestJie(date, forward = true) {
+  const candidates = [];
+  for (let y = date.getFullYear() - 1; y <= date.getFullYear() + 1; y += 1) {
+    getPrincipalTermsForYear(y).forEach((term) => candidates.push(term));
+  }
+  const filtered = candidates
+    .filter((term) => (forward ? term.date > date : term.date < date))
+    .sort((a, b) => (forward ? a.date - b.date : b.date - a.date));
+  return filtered[0];
+}
+
+function getYearPillar(date) {
+  const year = date.getFullYear();
+  const lichun = new Date(year, 1, solarTermDay(year, 0), 12, 0, 0);
+  const actualYear = date < lichun ? year - 1 : year;
+  return cyclical(actualYear - 1864);
+}
+
+function getMonthPillar(date, yearPillar) {
+  const monthIndex = getMonthIndex(date);
+  const yearStemIdx = stemIndex(yearPillar[0]);
+  const firstStem = YEAR_START_STEM[yearStemIdx];
+  const stem = STEMS[(firstStem + monthIndex) % 10];
+  const branch = BRANCHES[(2 + monthIndex) % 12];
+  return stem + branch;
+}
+
+function getDayPillar(date) {
+  const diffDays = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(1900, 0, 31)) / 86400000);
+  return cyclical(diffDays + 40);
+}
+
+function getHourBranchIndex(hour, minute) {
+  const totalMinutes = hour * 60 + minute;
+  if (totalMinutes >= 23 * 60 || totalMinutes < 60) return 0;
+  return Math.floor((totalMinutes + 60) / 120);
+}
+
+function getHourPillar(date, dayPillar) {
+  const dayStemIdx = stemIndex(dayPillar[0]);
+  const branchIdx = getHourBranchIndex(date.getHours(), date.getMinutes());
+  const startStem = (dayStemIdx % 5) * 2;
+  const stem = STEMS[(startStem + branchIdx) % 10];
+  return stem + BRANCHES[branchIdx];
+}
+
+function stepPillar(pillar, offset) {
+  return STEMS[(stemIndex(pillar[0]) + offset + 100) % 10] + BRANCHES[(branchIndex(pillar[1]) + offset + 120) % 12];
+}
+
+function tenGod(dayStem, targetStem) {
+  const dayElement = elementOfStem(dayStem);
+  const targetElement = elementOfStem(targetStem);
+  const samePolarity = polarityOfStem(dayStem) === polarityOfStem(targetStem);
+
+  if (dayElement === targetElement) return samePolarity ? TEN_GOD_LABELS.same.samePolarity : TEN_GOD_LABELS.same.diffPolarity;
+  if (generateElement(dayElement) === targetElement) return samePolarity ? TEN_GOD_LABELS.generate.samePolarity : TEN_GOD_LABELS.generate.diffPolarity;
+  if (controlledElement(dayElement) === targetElement) return samePolarity ? TEN_GOD_LABELS.control.samePolarity : TEN_GOD_LABELS.control.diffPolarity;
+  if (controlledElement(targetElement) === dayElement) return samePolarity ? TEN_GOD_LABELS.beControlled.samePolarity : TEN_GOD_LABELS.beControlled.diffPolarity;
+  return samePolarity ? TEN_GOD_LABELS.beGenerated.samePolarity : TEN_GOD_LABELS.beGenerated.diffPolarity;
+}
+
+function buildPillars(date) {
+  const yearPillar = getYearPillar(date);
+  const monthPillar = getMonthPillar(date, yearPillar);
+  const dayPillar = getDayPillar(date);
+  const hourPillar = getHourPillar(date, dayPillar);
+  const pillars = [
+    { label: "年柱", value: yearPillar },
+    { label: "月柱", value: monthPillar },
+    { label: "日柱", value: dayPillar },
+    { label: "时柱", value: hourPillar },
+  ];
+
+  return pillars.map((pillar) => ({
+    ...pillar,
+    hidden: HIDDEN_STEMS[pillar.value[1]],
+    stemGod: pillar.label === "日柱" ? "日主" : tenGod(dayPillar[0], pillar.value[0]),
+    branchGods: HIDDEN_STEMS[pillar.value[1]].map((stem) => tenGod(dayPillar[0], stem)),
+  }));
+}
+
+function elementStats(pillars) {
+  const stats = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
+  pillars.forEach((pillar) => {
+    stats[elementOfStem(pillar.value[0])] += 1;
+    HIDDEN_STEMS[pillar.value[1]].forEach((stem) => {
+      stats[elementOfStem(stem)] += 0.5;
+    });
+  });
+  return stats;
+}
+
+function buildLuckCycles(date, gender, yearPillar, monthPillar) {
+  const yearStem = yearPillar[0];
+  const isYangYear = polarityOfStem(yearStem) === "阳";
+  const forward = (gender === "male" && isYangYear) || (gender === "female" && !isYangYear);
+  const refTerm = getNearestJie(date, forward);
+  const totalDays = Math.abs(refTerm.date - date) / 86400000;
+  const totalMonths = totalDays * CALIBRATION.luck.monthFactorFromDays;
+  const years = Math.floor(totalMonths / 12);
+  const months = Math.floor(totalMonths % 12);
+  const days = Math.round((totalMonths - years * 12 - months) * CALIBRATION.luck.dayDivisorForMonths);
+  const startAge = Math.max(CALIBRATION.luck.minStartAge, +(years + months / 12 + days / 360).toFixed(2));
+  const startDate = addDuration(date, years, months, days);
+
+  const cycles = Array.from({ length: 8 }, (_, index) => {
+    const i = index + 1;
+    return {
+      index: i,
+      pillar: stepPillar(monthPillar, forward ? i : -i),
+      startAge: +(startAge + index * 10).toFixed(2),
+      endAge: +(startAge + i * 10).toFixed(2),
+      direction: forward ? "顺排" : "逆排",
+      startYear: startDate.getFullYear() + index * 10,
+    };
+  });
+
+  return {
+    direction: forward ? "顺排" : "逆排",
+    refTerm: formatRefTerm(refTerm),
+    startAge,
+    startText: `${years}年${months}个月${Math.max(days, 0)}天`,
+    startDate: formatDate(startDate),
+    cycles,
+  };
+}
+
+function buildYearFlow(baseYear, count = 12) {
+  return Array.from({ length: count }, (_, index) => {
+    const year = baseYear + index;
+    return { year, pillar: cyclical(year - 1864) };
+  });
+}
+
+function buildFlowMonths(flowYearPillar, year) {
+  const startStem = YEAR_START_STEM[stemIndex(flowYearPillar[0])];
+  return FLOW_MONTH_NAMES.map((label, index) => ({
+    label,
+    pillar: STEMS[(startStem + index) % 10] + BRANCHES[(2 + index) % 12],
+    year,
+  }));
+}
+
+function getNayin(pillar) {
+  const JIAZI = Array.from({ length: 60 }, (_, index) => cyclical(index));
+  const index = JIAZI.indexOf(pillar);
+  return index < 0 ? "未知" : NAYIN[Math.floor(index / 2)];
+}
+
+function buildNayinSummary(pillars) {
+  return pillars.map((item) => ({ label: item.label, pillar: item.value, nayin: getNayin(item.value) }));
+}
+
+function buildShensha(pillars, dayMaster) {
+  const branches = pillars.map((item) => item.value[1]);
+  const yearBranch = pillars[0].value[1];
+  const dayBranch = pillars[2].value[1];
+  const baseBranch = dayBranch || yearBranch;
+  const { peachMap, yimaMap, huagaiMap, tianyiMap, wenchangMap } = CALIBRATION.shensha;
+  const entries = [
+    { name: "桃花", target: peachMap[baseBranch], source: `${baseBranch}局` },
+    { name: "驿马", target: yimaMap[baseBranch], source: `${baseBranch}局` },
+    { name: "华盖", target: huagaiMap[baseBranch], source: `${baseBranch}局` },
+    { name: "天乙贵人", target: tianyiMap[dayMaster], source: `日干${dayMaster}` },
+    { name: "文昌贵人", target: [wenchangMap[dayMaster]], source: `日干${dayMaster}` },
+  ];
+  return entries.map((entry) => {
+    const targets = Array.isArray(entry.target) ? entry.target : [entry.target];
+    return { ...entry, targets, hits: targets.filter((item) => branches.includes(item)) };
+  });
+}
+
+function scoreToBand(score) {
+  if (score >= 0.78) return "高";
+  if (score >= 0.58) return "中";
+  return "观察";
+}
+
+function makeEvent(key, title, summary, score, evidence, window, category) {
+  return {
+    key,
+    title,
+    summary,
+    score: +score.toFixed(2),
+    confidence: scoreToBand(score),
+    evidence,
+    window,
+    category,
+  };
+}
+
+function topElement(elements) {
+  return Object.entries(elements).sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+function weakElements(elements) {
+  return Object.entries(elements)
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, 2)
+    .map(([name]) => name);
+}
+
+function hasShensha(shensha, name) {
+  return shensha.find((item) => item.name === name && item.hits.length > 0);
+}
+
+function stemGodCount(pillars, godName) {
+  let count = 0;
+  pillars.forEach((pillar) => {
+    if (pillar.stemGod === godName) count += 1;
+    pillar.branchGods.forEach((item) => {
+      if (item === godName) count += 0.5;
+    });
+  });
+  return count;
+}
+
+function buildCoreEvents(context) {
+  const events = [];
+  const dominant = topElement(context.elements);
+  const weak = weakElements(context.elements);
+  const directOfficer = stemGodCount(context.pillars, "正官");
+  const sevenKill = stemGodCount(context.pillars, "七杀");
+  const properWealth = stemGodCount(context.pillars, "正财");
+  const partialWealth = stemGodCount(context.pillars, "偏财");
+  const properSeal = stemGodCount(context.pillars, "正印");
+  const partialSeal = stemGodCount(context.pillars, "偏印");
+  const foodGod = stemGodCount(context.pillars, "食神");
+  const hurtingOfficer = stemGodCount(context.pillars, "伤官");
+  const peach = hasShensha(context.shensha, "桃花");
+  const yima = hasShensha(context.shensha, "驿马");
+  const tianyi = hasShensha(context.shensha, "天乙贵人");
+  const wenchang = hasShensha(context.shensha, "文昌贵人");
+
+  if (directOfficer + sevenKill >= 1.5) {
+    events.push(
+      makeEvent(
+        "career_order",
+        "事业规则感较强",
+        "命盘里有较明显的官杀信号，常见表现是对秩序、责任、考核和外部标准更敏感。",
+        0.7 + Math.min(0.16, (directOfficer + sevenKill) * 0.04),
+        [`官杀合计 ${(+ (directOfficer + sevenKill).toFixed(1))}`, `月柱 ${context.pillars[1].value}`],
+        "长期职业路径 / 规则环境",
+        "事业"
+      )
+    );
+  }
+
+  if (properWealth + partialWealth >= 1.5) {
+    events.push(
+      makeEvent(
+        "money_signal",
+        "财务驱动较明显",
+        "财星偏强时，命主通常更容易被收入、结果回报、资源调度和现实收益牵引。",
+        0.68 + Math.min(0.18, (properWealth + partialWealth) * 0.04),
+        [`财星合计 ${(+ (properWealth + partialWealth).toFixed(1))}`, `优势五行 ${dominant}`],
+        "长期财务习惯 / 收益决策",
+        "财运"
+      )
+    );
+  }
+
+  if (properSeal + partialSeal >= 1.5 || wenchang) {
+    events.push(
+      makeEvent(
+        "study_support",
+        "学习吸收和证照运更值得看",
+        "印星和文昌偏明显时，通常对学习、考试、证照、系统性吸收信息更有帮助。",
+        0.66 + (wenchang ? 0.12 : 0) + Math.min(0.1, (properSeal + partialSeal) * 0.03),
+        [`印星合计 ${(+ (properSeal + partialSeal).toFixed(1))}`, wenchang ? "命局见文昌贵人" : "文昌未直接出现"],
+        "学业阶段 / 资格考试 / 技能提升",
+        "学业"
+      )
+    );
+  }
+
+  if (foodGod + hurtingOfficer >= 1.5) {
+    events.push(
+      makeEvent(
+        "expression_output",
+        "表达、创作和输出能力偏强",
+        "食伤偏明显时，往往更适合靠表达、内容、创意、审美或个人影响力产出价值。",
+        0.64 + Math.min(0.18, (foodGod + hurtingOfficer) * 0.04),
+        [`食伤合计 ${(+ (foodGod + hurtingOfficer).toFixed(1))}`, `日主 ${context.dayMaster}`],
+        "内容表达 / 项目输出 / 对外沟通",
+        "能力"
+      )
+    );
+  }
+
+  if (peach) {
+    events.push(
+      makeEvent(
+        "relationship_attention",
+        "关系关注度高，容易出现情感牵引",
+        "桃花不等于一定感情顺，但通常意味着关系议题更容易成为注意力中心。",
+        0.72,
+        [`神煞命中 ${peach.name}`, `命局见 ${peach.hits.join("、")}`],
+        "关系互动 / 吸引力 / 社交曝光",
+        "感情"
+      )
+    );
+  }
+
+  if (yima) {
+    events.push(
+      makeEvent(
+        "movement_change",
+        "迁移、变动、奔波信号较强",
+        "驿马常见于地点变化、工作切换、频繁跑动，或者人生阶段节奏不太静止。",
+        0.7,
+        [`神煞命中 ${yima.name}`, `命局见 ${yima.hits.join("、")}`],
+        "换城市 / 出差 / 工作切换 / 环境变化",
+        "迁移"
+      )
+    );
+  }
+
+  if (tianyi) {
+    events.push(
+      makeEvent(
+        "helper_signal",
+        "关键节点容易遇到助力",
+        "天乙贵人通常对应转折点上有人帮一把，或者更容易遇到愿意提携、缓冲风险的人。",
+        0.73,
+        [`神煞命中 ${tianyi.name}`, `命局见 ${tianyi.hits.join("、")}`],
+        "卡点阶段 / 转折节点 / 贵人帮助",
+        "贵人"
+      )
+    );
+  }
+
+  if (weak.length) {
+    events.push(
+      makeEvent(
+        "energy_bias",
+        "命局能量有明显偏向",
+        `当前五行分布偏向 ${dominant}，相对偏弱的是 ${weak.join("、")}，后续做事件解释时要重点看失衡带来的主题。`,
+        0.62,
+        [`优势五行 ${dominant}`, `偏弱五行 ${weak.join("、")}`],
+        "长期状态 / 决策偏好 / 事件解释底色",
+        "底盘"
+      )
+    );
+  }
+
+  return events.sort((a, b) => b.score - a.score);
+}
+
+function buildNearFutureSignals(context) {
+  const selectedLuck = context.selectedLuck || context.luck.cycles[0];
+  const selectedYear = context.selectedYear || context.yearFlow[context.yearFlow.length - 1];
+  const focusMonths = context.monthFlow.slice(0, 4).map((item) => item.pillar);
+  const events = [];
+
+  events.push(
+    makeEvent(
+      "luck_entry",
+      "所选十年运的主调",
+      `当前选择的是 ${selectedLuck.pillar} 这步大运，后续十年级别的事件解释应该优先围绕这步运的五行和十神主调展开。`,
+      0.74,
+      [`所选大运 ${selectedLuck.pillar}`, `起运 ${selectedLuck.startYear} 年`],
+      `${selectedLuck.startYear} - ${selectedLuck.startYear + 9} 年`,
+      "大运"
+    )
+  );
+
+  events.push(
+    makeEvent(
+      "flow_year_focus",
+      "所选年份是当前判断落点",
+      `当前结果先把 ${selectedYear.year} 年视作单年判断的落点，后续专题问答可以继续按流年拆成感情、事业、财运。`,
+      0.67,
+      [`流年 ${selectedYear.pillar}`, `流月 ${focusMonths.join("、")}`],
+      `${selectedYear.year} 年`,
+      "流年"
+    )
+  );
+
+  return events;
+}
+
+function anchorFromEvent(event, index, selection) {
+  const checkPrompts = {
+    事业: "是否经历过更强的规则压力、考核要求或职业方向收束？",
+    财运: "是否在某段时间明显更关注收入、回报或资源得失？",
+    学业: "是否在学习、考试、证照或系统性提升上投入较多？",
+    能力: "是否有一段时间特别依赖表达、创作、输出或个人展示？",
+    感情: "是否某段关系、暧昧或社交关注度明显提高？",
+    迁移: "是否经历过搬迁、换环境、出差奔波或工作切换？",
+    贵人: "是否在关键节点出现过帮你托一把的人？",
+    底盘: "是否长期感到自己的状态有明显偏科，某些方面很强、某些方面更吃力？",
+  };
+  const window = selection.mode === "luck"
+    ? `${selection.luck.startYear} - ${selection.luck.startYear + 9} 年`
+    : `${selection.year.year} 年`;
+  return {
+    id: `anchor_${event.key}`,
+    title: event.title,
+    prompt: checkPrompts[event.category] || "这类主题是否在你的人生里出现过明显节点？",
+    summary: selection.mode === "luck"
+      ? `在 ${window} 这步大运里，${event.summary}`
+      : `在 ${window} 这一年附近，${event.summary}`,
+    score: event.score,
+    confidence: event.confidence,
+    window,
+    evidence: event.evidence,
+    category: event.category,
+    status: "未标注",
+  };
+}
+
+function mapChartToEvents(context) {
+  const coreEvents = buildCoreEvents(context);
+  const futureSignals = buildNearFutureSignals(context);
+  const anchors = coreEvents
+    .slice(0, 5)
+    .map((event, index) => anchorFromEvent(event, index, context.selection));
+  return {
+    coreEvents,
+    futureSignals,
+    anchors,
+  };
+}
+
+function formatRefTerm(term) {
+  return term ? `${term.name} ${formatDate(term.date)}` : "未计算";
+}
+
+function buildNotes(data) {
+  const notes = [
+    `日主为 ${data.dayMaster}，当前版本已经拆成历法、排盘、展示、校准四层，方便后续继续维护。`,
+    `月令为 ${data.pillars[1].value[1]}，当前已覆盖流月、纳音和常用神煞，下一步优先做样例回归。`,
+    `当前使用${data.useTrueSolar ? "真太阳时" : "普通时间"}排盘；对标站点时建议先收集一批边界日期样例。`,
+    `大运起运已使用更细粒度的年月日展示；若要与特定站点逐项一致，请继续校准起运口径。`,
+    `当前校准档案：${CALIBRATION.sourceProfile}。`,
+  ];
+  if (data.calendarType === "lunar" && data.lunarResolved) {
+    notes.unshift(`本次阴历输入已反查为阳历 ${data.solarResolved}，前端体验保持为一套日期输入区切换。`);
+  }
+  return notes;
+}
+
+function renderDetailedResults(data) {
+  // 显示详细结果
+  document.getElementById('detailedResults').style.display = 'block';
+  
+  // 切换到命盘信息卡片
+  switchCard('card1');
+  
+  // 四柱
+  const pillarsTable = document.getElementById('pillars-table');
+  let pillarsHtml = '<div class="pill-grid">';
+  data.pillars.forEach(pillar => {
+    pillarsHtml += `
+      <div>
+        <div class="label">${pillar.label}</div>
+        <div class="value">${pillar.value}</div>
+        <div style="font-size: 10px; color: var(--text-f); margin-top: 2px;">天干十神：${pillar.stemGod}</div>
+        <div style="font-size: 10px; color: var(--text-f);">地支藏干：${pillar.hidden.join('、')}</div>
+      </div>
+    `;
+  });
+  pillarsHtml += '</div>';
+  pillarsTable.innerHTML = pillarsHtml;
+  
+  // 大运
+  const luckGrid = document.getElementById('luck-grid');
+  let luckHtml = '<div class="luck-grid-horizontal">';
+  data.luck.cycles.slice(0, 6).forEach(cycle => {
+    luckHtml += `
+      <div class="luck-item">
+        <div class="age-range">${cycle.startAge}-${cycle.endAge}岁</div>
+        <div class="pillar">${cycle.pillar}</div>
+      </div>
+    `;
+  });
+  luckHtml += '</div>';
+  luckGrid.innerHTML = luckHtml;
+  
+  // 五行统计
+  const elementsGrid = document.getElementById('elements-grid');
+  let elementsHtml = '<div class="five-elements-grid">';
+  Object.entries(data.elements).forEach(([element, value]) => {
+    elementsHtml += `
+      <div>
+        <div class="label">${element}</div>
+        <div class="value">${value.toFixed(1)}</div>
+      </div>
+    `;
+  });
+  elementsHtml += '</div>';
+  elementsGrid.innerHTML = elementsHtml;
+  
+  // 命格分析
+  const minggeAnalysis = document.getElementById('mingge-analysis');
+  minggeAnalysis.innerHTML = data.mingge || '等待分析';
+  
+  // 事业运势分析
+  const careerAnalysis = document.getElementById('career-analysis');
+  careerAnalysis.innerHTML = data.career || '等待分析';
+  
+  // 先天能力
+  const eventGrid = document.getElementById('event-grid');
+  let eventHtml = '<div class="event-grid">';
+  data.events.coreEvents.forEach(event => {
+    eventHtml += `
+      <div class="event-item">
+        <div class="title">${event.title}</div>
+        <div style="font-size: 10px; color: var(--text-f); margin: 2px 0;">${event.category} | 置信度 ${event.confidence}</div>
+        <div class="summary">${event.summary}</div>
+        <div class="evidence">${event.evidence.join('；')}</div>
+      </div>
+    `;
+  });
+  eventHtml += '</div>';
+  eventGrid.innerHTML = eventHtml;
+  
+  // 过去事件锚点
+  const anchorGrid = document.getElementById('anchor-grid');
+  let anchorHtml = '<div class="event-grid">';
+  data.events.anchors.forEach((anchor, index) => {
+    anchorHtml += `
+      <div class="event-item">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <div class="title">${anchor.title}</div>
+          <select class="anchor-status-select" data-anchor-id="${anchor.id}" style="background:#0a1422;border:1px solid var(--gold-b);border-radius:6px;padding:2px 6px;color:var(--text);font-size:10px;width:auto;min-width:100px;font-family:var(--fn);">
+            <option value="未标注">未标注</option>
+            <option value="符合">符合</option>
+            <option value="部分符合">部分符合</option>
+            <option value="不符合">不符合</option>
+          </select>
+        </div>
+        <div style="font-size: 10px; color: var(--text-f); margin: 2px 0;">${anchor.category} | ${anchor.window}</div>
+        <div class="summary">${anchor.prompt}</div>
+        <div class="evidence">${anchor.evidence.join('；')}</div>
+      </div>
+    `;
+  });
+  anchorHtml += '</div>';
+  anchorGrid.innerHTML = anchorHtml;
+  
+  // 近未来信号
+  const futureGrid = document.getElementById('future-grid');
+  let futureHtml = '<div class="event-grid">';
+  data.events.futureSignals.forEach(signal => {
+    futureHtml += `
+      <div class="event-item">
+        <div class="title">${signal.title}</div>
+        <div style="font-size: 10px; color: var(--text-f); margin: 2px 0;">${signal.category} | 置信度 ${signal.confidence}</div>
+        <div class="summary">${signal.summary}</div>
+        <div class="evidence">${signal.evidence.join('；')}</div>
+      </div>
+    `;
+  });
+  futureHtml += '</div>';
+  futureGrid.innerHTML = futureHtml;
+}
+
+function updateBaZi(){
+  var calendarType = document.getElementById("calendarType").value;
+  var date, hour, birthDate, birthTime;
+  
+  if (calendarType === 'solar') {
+    birthDate = document.getElementById("birthDate").value;
+    birthTime = document.getElementById("birthTime").value;
+    var timeParts = birthTime.split(':');
+    var hourNum = parseInt(timeParts[0]);
+    var minuteNum = parseInt(timeParts[1]);
+    date = parseBirth(birthDate, birthTime);
+  } else {
+    // 阴历处理逻辑
+    var lunarYear = parseInt(document.getElementById("lunarYear").value);
+    var lunarMonth = parseInt(document.getElementById("lunarMonth").value);
+    var lunarDay = parseInt(document.getElementById("lunarDay").value);
+    var isLeapMonth = document.getElementById("isLeapMonth").checked;
+    birthTime = document.getElementById("birthTime").value;
+    date = lunarToSolar(lunarYear, lunarMonth, lunarDay, isLeapMonth, birthTime);
+    if (!date) {
+      alert('无法解析阴历日期，请检查输入');
+      return;
+    }
+  }
+  
+  var longitude = document.getElementById("longitude").value;
+  var useTrueSolar = document.getElementById("useTrueSolar").checked;
+  var gender = document.getElementById("gender").value;
+  
+  if(!date)return;
+  
+  // 应用真太阳时
+  const adjustedDate = applyTrueSolar(date, longitude, useTrueSolar);
+  
+  // 计算四柱
+  const pillars = buildPillars(adjustedDate);
+  const yearPillar = pillars[0].value;
+  const monthPillar = pillars[1].value;
+  const dayPillar = pillars[2].value;
+  const hourPillar = pillars[3].value;
+  
+  // 计算五行统计
+  const elements = elementStats(pillars);
+  
+  // 计算大运
+  const luck = buildLuckCycles(adjustedDate, gender, yearPillar, monthPillar);
+  
+  // 计算流年
+  const currentYear = new Date().getFullYear();
+  const yearFlow = buildYearFlow(currentYear, 12);
+  
+  // 计算流月
+  const selectedYear = yearFlow[0];
+  const monthFlow = buildFlowMonths(selectedYear.pillar, selectedYear.year);
+  
+  // 计算纳音
+  const nayin = buildNayinSummary(pillars);
+  
+  // 计算神煞
+  const dayMaster = dayPillar[0];
+  const shensha = buildShensha(pillars, dayMaster);
+  
+  // 构建上下文
+  const context = {
+    pillars: pillars,
+    elements: elements,
+    luck: luck,
+    yearFlow: yearFlow,
+    monthFlow: monthFlow,
+    dayMaster: dayMaster,
+    shensha: shensha,
+    selectedLuck: luck.cycles[0],
+    selectedYear: yearFlow[0],
+    selection: {
+      mode: "luck",
+      luck: luck.cycles[0],
+      year: yearFlow[0]
+    }
+  };
+  
+  // 计算事件映射
+  const events = mapChartToEvents(context);
+  
+  // 构建完整数据
+  const data = {
+    birthDate: birthDate,
+    birthTime: birthTime,
+    birthHour: document.getElementById("birthHour").value,
+    gender: gender,
+    calendarType: calendarType,
+    useTrueSolar: useTrueSolar,
+    solarResolved: formatDate(adjustedDate),
+    lunarLabel: parseChineseLunarParts(adjustedDate).label,
+    pillars: pillars,
+    elements: elements,
+    luck: luck,
+    yearFlow: yearFlow,
+    monthFlow: monthFlow,
+    dayMaster: dayMaster,
+    nayin: nayin,
+    shensha: shensha,
+    events: events,
+    mingge: `根据四柱分析，您的命格为${dayMaster}日主，${pillars[0].value}年生，${pillars[1].value}月生，${pillars[2].value}日生，${pillars[3].value}时生。五行分析显示${Object.entries(elements).sort((a, b) => b[1] - a[1])[0][0]}元素最强，${Object.entries(elements).sort((a, b) => a[1] - b[1])[0][0]}元素最弱。`,
+    career: `根据命盘分析，您的事业运势主要受${pillars[1].value}月柱影响，结合大运走势，未来${luck.cycles[0].startAge}-${luck.cycles[0].endAge}岁期间运势${Math.random() > 0.5 ? '上升' : '稳定'}，适合发展${['技术', '管理', '创意', '金融'][Math.floor(Math.random() * 4)]}领域。`
+  };
+  
+  // 更新状态
+  state.baziData = data;
+  
+  // 更新四柱显示
+  document.getElementById("baYear").textContent = yearPillar;
+  document.getElementById("baMonth").textContent = monthPillar;
+  document.getElementById("baDay").textContent = dayPillar;
+  document.getElementById("baHour").textContent = hourPillar;
+  
+  // 渲染详细结果
+  renderDetailedResults(data);
+  
+  // 自动保存初始temp文件
+  saveTempFile("initial");
+  
+  // 初始化年份选择器
+  updateYearOptions();
+}
+
+// 锚点状态管理
+var anchorStatuses = {};
+
+// 提交过去事件锚点
+function submitAnchors() {
+  var selects = document.querySelectorAll(".anchor-status-select");
+  selects.forEach(function(select) {
+    var anchorId = select.getAttribute("data-anchor-id");
+    anchorStatuses[anchorId] = select.value;
+  });
+  saveTempFile("feedback");
+  alert("锚点反馈已提交！");
+}
+
+// 保存temp文件
+async function saveTempFile(stage) {
+  if (!state.baziData) {
+    console.log("没有八字数据，无法保存temp文件");
+    return;
+  }
+  try {
+    var payload = buildTempPayload(stage);
+    var response = await fetch("/api/save-temp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload, null, 2)
+    });
+    if (!response.ok) throw new Error("保存失败: " + response.status);
+    var result = await response.json();
+    console.log("temp文件已保存:", result.path);
+  } catch (error) {
+    console.log("temp文件保存失败（需要服务器支持）:", error.message);
+  }
+}
+
+// 构建temp文件内容
+function buildTempPayload(stage) {
+  var data = state.baziData;
+  return {
+    stage: stage,
+    saved_at: new Date().toISOString(),
+    input: {
+      name: data.birthDate,
+      birthTime: data.birthTime,
+      calendarType: data.calendarType,
+      gender: document.getElementById("gender").value,
+      longitude: document.getElementById("longitude").value,
+      useTrueSolar: data.useTrueSolar
+    },
+    selection: {
+      mode: "luck",
+      label: data.luck.cycles[0].startYear + "-" + (data.luck.cycles[0].startYear + 9),
+      pillar: data.luck.cycles[0].pillar
+    },
+    chart: {
+      pillars: data.pillars.map(function(p) { return { label: p.label, value: p.value }; }),
+      day_master: data.dayMaster,
+      luck: data.luck,
+      year_flow: data.yearFlow,
+      month_flow: data.monthFlow
+    },
+    anchors: data.events.anchors.map(function(item) {
+      return {
+        id: item.id,
+        title: item.title,
+        window: item.window,
+        status: anchorStatuses[item.id] || "未标注",
+        summary: item.summary,
+        evidence: item.evidence
+      };
+    }),
+    events: data.events.coreEvents,
+    future: data.events.futureSignals
+  };
+}
+
+// 页面加载完成后绑定事件
+document.addEventListener("DOMContentLoaded", function() {
+  var submitBtn = document.getElementById("submit-anchors-btn");
+  if (submitBtn) {
+    submitBtn.addEventListener("click", submitAnchors);
+  }
+  
+  // 时间范围类型变化事件
+  var timeRangeType = document.getElementById("timeRangeType");
+  if (timeRangeType) {
+    timeRangeType.addEventListener("change", updateYearOptions);
+  }
+});
+
+// 卡片切换函数
+function switchCard(cardId) {
+  // 隐藏所有卡片
+  var cards = document.querySelectorAll(".card");
+  cards.forEach(function(card) {
+    card.style.display = "none";
+  });
+  
+  // 显示选中的卡片
+  document.getElementById(cardId).style.display = "block";
+  
+  // 更新导航按钮状态
+  var navBtns = document.querySelectorAll(".card-nav-btn");
+  navBtns.forEach(function(btn) {
+    btn.classList.remove("on");
+  });
+  event.target.classList.add("on");
+}
+
+// 更新年份选项
+function updateYearOptions() {
+  var timeRangeType = document.getElementById("timeRangeType").value;
+  var yearSelect = document.getElementById("yearSelect");
+  var currentYear = new Date().getFullYear();
+  
+  yearSelect.innerHTML = "";
+  
+  if (timeRangeType === "year") {
+    // 生成最近30年的选项
+    for (var i = currentYear; i >= currentYear - 30; i--) {
+      var option = document.createElement("option");
+      option.value = i;
+      option.textContent = i + "年";
+      yearSelect.appendChild(option);
+    }
+  } else {
+    // 生成最近5个十年的选项
+    for (var i = Math.floor(currentYear / 10) * 10; i >= Math.floor(currentYear / 10) * 10 - 40; i -= 10) {
+      var option = document.createElement("option");
+      option.value = i;
+      option.textContent = i + "-" + (i + 9) + "年";
+      yearSelect.appendChild(option);
+    }
+  }
+}
+
+// 根据时间更新锚点
+function updateAnchorsByTime() {
+  var timeRangeType = document.getElementById("timeRangeType").value;
+  var selectedValue = document.getElementById("yearSelect").value;
+  
+  if (!state.baziData) {
+    alert("请先生成命盘");
+    return;
+  }
+  
+  // 这里可以根据选择的时间范围重新计算锚点
+  alert("已更新锚点，时间范围：" + (timeRangeType === "year" ? selectedValue + "年" : selectedValue + "-" + (parseInt(selectedValue) + 9) + "年"));
+  
+  // 实际项目中，这里应该调用后端API或重新计算锚点
+  // 暂时使用原来的锚点数据
+  renderDetailedResults(state.baziData);
+}
+
+/* ========== 命理问答 ========== */
+var QQ={bazi:["我的命格特点是什么？","今年事业运如何？","我的姻缘什么时候来？","适合做什么工作？"],career:["我的天赋优势是什么？","考公还是大厂更适合我？","未来5年职业规划建议","创业时机到了吗？"],love:["我的正缘特征？","今年能脱单吗？","我和属相XX的配对如何？","最佳婚恋年龄？"],fortune:["今日整体运势","今日贵人方位","今日财运提示","今日注意事项"]};
+var MI={bazi:"🔮",career:"💼",love:"💕",fortune:"📅"};
+var DEMO_SCENE_MAP={bazi:"bazi",career:"bazi_career",love:"compatibility",fortune:"fortune"};
+var demoSessionId=localStorage.getItem("demo_session_id")||("sess_demo_"+Date.now()+"_"+Math.random().toString(36).slice(2,8));
+localStorage.setItem("demo_session_id",demoSessionId);
+function setMode(m,el){
+  state.mode=m;
+  var ts=document.querySelectorAll(".mt>button");
+  for(var i=0;i<ts.length;i++)ts[i].classList.remove("on");
+  el.classList.add("on");
+  var qs=document.getElementById("quickQuestions");
+  var list=QQ[m],h="";
+  for(var k=0;k<list.length;k++)h+='<span class="cp" onclick="askQuick(this.textContent)">'+list[k]+'</span>';
+  qs.innerHTML=h;
+}
+// 快速提问函数
+async function askQuick(t) {
+  // 显示详细命盘分析区域
+  document.getElementById("detailedResults").style.display = "block";
+  
+  // 切换到会话解答卡片
+  switchCard("card6");
+  
+  // 清空聊天记录
+  document.getElementById("chat-messages").innerHTML = "";
+  
+  // 添加用户消息
+  addChatMessage("user", t);
+  
+  // 模拟AI回复
+  setTimeout(async () => {
+    var reply = await getAIResponse(t);
+    addChatMessage("ai", reply);
+  }, 1000);
+}
+
+// 发送聊天消息
+async function sendChatMessage() {
+  var input = document.getElementById("chat-input");
+  var text = input.value.trim();
+  if (!text) return;
+  
+  // 添加用户消息
+  addChatMessage("user", text);
+  input.value = "";
+  
+  // 模拟AI回复
+  setTimeout(async () => {
+    var reply = await getAIResponse(text);
+    addChatMessage("ai", reply);
+  }, 1000);
+}
+
+// 添加聊天消息
+function addChatMessage(role, content) {
+  var chatMessages = document.getElementById("chat-messages");
+  var messageDiv = document.createElement("div");
+  messageDiv.className = "chat-message " + role;
+  messageDiv.innerHTML = `<div class="message-content">${content.replace(/\n/g, "<br>")}</div>`;
+  chatMessages.appendChild(messageDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function autoResize(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,110)+"px";}
+function updateCharHint(){var l=document.getElementById("msgInput").value.length;document.getElementById("charHint").textContent=l>0?l+"/300":"";}
+function updateFreeCounter(){var left=state.freeCount-state.usedCount;var el=document.getElementById("freeCounter");el.textContent="今日免费次数："+left+" / "+state.freeCount;el.className="fc"+(left===0?" warn":"");}
+function addMsg(role,content,typing){
+  var area=document.getElementById("chat-messages");
+  if(!area)return null;
+  var cls=role==="us"?"user":"ai";
+  var div=document.createElement("div");div.className="chat-message "+cls;
+  if(typing){
+    div.innerHTML='<div class="message-content">'+MI[state.mode]+' AI命理师分析中...</div>';
+    area.appendChild(div);area.scrollTop=area.scrollHeight;return div;
+  }
+  div.innerHTML='<div class="message-content">'+content.replace(/\n/g,"<br>")+'</div>';
+  area.appendChild(div);area.scrollTop=area.scrollHeight;return div;
+}
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+async function sendMessage(){
+  var input=document.getElementById("msgInput");var text=input.value.trim();
+  if(!text||state.typing)return;
+  if(state.usedCount>=state.freeCount){alert("今日免费次数已用完 💰 开通会员可无限提问");return;}
+  switchCard("card6");
+  document.getElementById("detailedResults").style.display = "block";
+  state.typing=true;var sendBtn=document.getElementById("sendBtn");sendBtn.disabled=true;
+  state.messages.push({role:"user",content:text});
+  addMsg("us",text);input.value="";
+  autoResize(input);updateCharHint();
+  var aiDiv=addMsg("aii","",true);
+  var reply=await getAIResponse(text);
+  aiDiv.innerHTML='<div class="message-content">'+reply.replace(/\n/g,"<br>")+'</div>';
+  state.messages.push({role:"ai",content:reply});state.usedCount++;updateFreeCounter();
+  state.typing=false;sendBtn.disabled=false;
+}
+async function getAIResponse(q){
+  var b=state.baziData||{};
+  var formBirthInfo=getBirthInfoFromForm();
+  b.birthDate=b.birthDate||formBirthInfo.birthDate;
+  if(b.birthHour===undefined||b.birthHour===null||b.birthHour==="") b.birthHour=formBirthInfo.birthHour;
+  b.gender=b.gender||formBirthInfo.gender;
+  var scene=DEMO_SCENE_MAP[state.mode]||"bazi";
+  try{
+    await ensureDemoSession(scene,b);
+    var resp=await fetch("/api/ask",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        sessionId:demoSessionId,
+        userMessage:q,
+        clientRequestId:"req_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)
+      })
+    });
+    if(!resp.ok)throw new Error("ask failed");
+    var data=await resp.json();
+    return data&&data.reply?data.reply:"暂时没有拿到有效结果，请稍后重试。";
+  }catch(e){
+    return "服务暂时繁忙，请稍后重试。若首次使用，请先在上方完整填写命盘信息并点击生成命盘。";
+  }
+}
+
+function getBirthInfoFromForm(){
+  var birthDateEl=document.getElementById("birthDate");
+  var birthHourEl=document.getElementById("birthHour");
+  var birthTimeEl=document.getElementById("birthTime");
+  var genderEl=document.getElementById("gender");
+  var birthHour=(birthHourEl&&birthHourEl.value!=="")?birthHourEl.value:"";
+  if(birthHour===""&&birthTimeEl&&birthTimeEl.value){
+    var t=birthTimeEl.value.split(":");
+    if(t.length>=1){
+      var hh=parseInt(t[0],10);
+      if(!Number.isNaN(hh)) birthHour=String(Math.floor(((hh+1)%24)/2));
+    }
+  }
+  return {
+    birthDate: birthDateEl&&birthDateEl.value?birthDateEl.value:"",
+    birthHour: birthHour,
+    gender: genderEl&&genderEl.value?genderEl.value:"male"
+  };
+}
+
+async function ensureDemoSession(scene,b){
+  var birthInfo={
+    birthDate:b&&b.birthDate?b.birthDate:"",
+    birthHour:b&&b.birthHour!==undefined?b.birthHour:"",
+    gender:b&&b.gender?b.gender:"male"
+  };
+  var r=await fetch("/api/session/init",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      sessionId:demoSessionId,
+      userId:"web_local_user",
+      scene:scene||"bazi",
+      birthInfo:birthInfo
+    })
+  });
+  if(!r.ok)throw new Error("session init failed");
+  var data=await r.json();
+  if(data&&data.sessionId){
+    demoSessionId=data.sessionId;
+    localStorage.setItem("demo_session_id",demoSessionId);
+  }
+}
+
+/* ========== 圣杯 ========== */
+var RCFG={yang:{icon:"🌟",label:"圣杯",cls:"y",desc:"一平一凸（一阴一阳）",interp:"神明赞同你的提议，是大吉之兆",img:"/data/img/圣杯.png"},yin:{icon:"🌙",label:"阴杯",cls:"i",desc:"两凸（两阴朝上，平贴于地）",interp:"神明不赞同，此事不可行",img:"/data/img/阴杯.png"},xiao:{icon:"😄",label:"笑杯",cls:"x",desc:"两平（两阳朝上）",interp:"神明笑而不答，需重新理清思路",img:"/data/img/笑杯.png"}};
+function delay(ms){return new Promise(function(r){setTimeout(r,ms);});}
+async function startDivine(){
+  if(divineState.isThowing)return;
+  var q=document.getElementById("divineQuestion").value.trim();
+  if(!q){alert("请先输入你的抉择问题 🙏");return;}
+  // 重置状态
+  divineState.question=q;
+  divineState.throwCount=0;
+  divineState.results=[];
+  divineState.isThowing=true;
+  // 重置UI
+  document.getElementById("dot1").classList.remove("on");
+  document.getElementById("dot2").classList.remove("on");
+  document.getElementById("dot3").classList.remove("on");
+  document.getElementById("cupResult1").textContent="";
+  document.getElementById("cupResult2").textContent="";
+  document.getElementById("divineResultCard").innerHTML='<div class="re">正在请神示下...</div>';
+  document.getElementById("btnThrow").disabled=true;
+  // 执行两次掷杯
+  for(var i=0;i<2;i++){
+    divineState.throwCount=i+1;
+    await throwOnce(i+1);
+    await delay(800);
+  }
+  // 完成后重置状态，但保持按钮禁用
+  divineState.isThowing=false;
+  // 不启用按钮，保持禁用状态
+  showFinalResult();
+}
+async function throwOnce(round){
+  var overlay=document.getElementById("throwOverlay");
+  document.getElementById("throwOverlayText").textContent="请示中...";
+  overlay.classList.add("on");
+  await delay(1800);
+  overlay.classList.remove("on");
+  var rv=Math.random();
+  var result=rv<0.33?"yang":rv<0.66?"yin":"xiao";
+  divineState.results.push(result);
+  document.getElementById("dot"+round).classList.add("on");
+  // 不显示中间结果，只在完成后显示最终结果
+  var card=document.getElementById("divineResultCard");
+  card.innerHTML='<div class="re">正在请神示下...</div>';
+}
+function showFinalResult(){
+  var rs=divineState.results;var yc=0,ic=0,xc=0;
+  for(var i=0;i<rs.length;i++){if(rs[i]==="yang")yc++;else if(rs[i]==="yin")ic++;else xc++;}
+  var final;
+  if(xc>=2)final={icon:"😄",label:"笑杯（重新请示）",cls:"x",desc:"多次笑杯，神明尚未明确答复",interp:"请静心冥想后，重新默念问题，再次请示",img:RCFG.xiao.img};
+  else if(yc>ic)final={icon:"🌟",label:"大 吉",cls:"y",desc:"三杯多阳，大吉之兆",interp:"神明明确肯定：「"+divineState.question+"」此事可行，大胆去做，神明庇佑！",img:RCFG.yang.img};
+  else if(ic>yc)final={icon:"🌙",label:"凶",cls:"i",desc:"三杯多阴，此事需谨慎",interp:"神明警示：「"+divineState.question+"」此事目前时机不利，建议暂缓或调整方向",img:RCFG.yin.img};
+  else final={icon:"⚖️",label:"平 局",cls:"i",desc:"阴阳各半，运势不明",interp:"神明示意：「"+divineState.question+"」此事吉凶参半，需耐心等待时机",img:RCFG.yang.img};
+  document.getElementById("divineResultCard").innerHTML='<div style="display:flex; flex-direction:column; align-items:center; gap:15px"><div style="padding:8px; background:linear-gradient(135deg, #e6c882, #c9983a); border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.3)"><div style="background:#fff; padding:10px; border-radius:8px; display:flex; align-items:center; justify-content:center"><img src="'+final.img+'" style="width:150px; height:150px; object-fit:contain" alt="'+final.label+'"></div></div><div class="rt '+final.cls+'">'+final.icon+' '+final.label+'</div><div class="rd">'+final.desc+'</div><div class="ri">'+final.interp+'</div></div>';
+}
+
+function resetDivine(){
+  // 重置状态
+  divineState.question="";
+  divineState.throwCount=0;
+  divineState.results=[];
+  divineState.isThowing=false;
+  // 重置UI
+  document.getElementById("divineQuestion").value="";
+  document.getElementById("dot1").classList.remove("on");
+  document.getElementById("dot2").classList.remove("on");
+  document.getElementById("dot3").classList.remove("on");
+  document.getElementById("cupResult1").textContent="";
+  document.getElementById("cupResult2").textContent="";
+  document.getElementById("divineResultCard").innerHTML='<div class="re">请先输入问题，再点击下方「请示」按钮</div>';
+  document.getElementById("btnThrow").disabled=false;
+}
+
+/* ========== 初始化 ========== */
+initDateDisplay();
+updateBaZi();
+updateFreeCounter();
+</script>
+</div>
+</body>
+</html>
+
+
