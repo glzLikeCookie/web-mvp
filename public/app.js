@@ -1338,7 +1338,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 // 卡片切换函数
-function switchCard(cardId) {
+function switchCard(cardId, triggerEl) {
   // 隐藏所有卡片
   var cards = document.querySelectorAll(".card");
   cards.forEach(function(card) {
@@ -1353,7 +1353,12 @@ function switchCard(cardId) {
   navBtns.forEach(function(btn) {
     btn.classList.remove("on");
   });
-  event.target.classList.add("on");
+  if (triggerEl && triggerEl.classList) {
+    triggerEl.classList.add("on");
+  } else {
+    var activeBtn = document.querySelector('.card-nav-btn[onclick*="' + cardId + '"]');
+    if (activeBtn) activeBtn.classList.add("on");
+  }
 }
 
 // 更新年份选项

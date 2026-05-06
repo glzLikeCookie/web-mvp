@@ -254,6 +254,15 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, sessionId, session });
     }
 
+    // Compatibility endpoint for legacy frontend temp-save flow.
+    if (req.method === 'POST' && url.pathname === '/api/save-temp') {
+      return sendJson(res, 200, {
+        ok: true,
+        skipped: true,
+        reason: 'legacy endpoint no-op',
+      });
+    }
+
     if (req.method === 'POST' && url.pathname === '/api/track') {
       const body = await readJson(req);
       const session = getSession(body.sessionId || '');

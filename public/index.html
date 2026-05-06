@@ -343,12 +343,12 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
     
     <!-- 卡片切换导航 -->
     <div class="card-nav" style="display: flex; gap: 8px; margin: 16px 0; padding: 0 12px;">
-      <button class="card-nav-btn on" onclick="switchCard('card1')">命盘信息</button>
-      <button class="card-nav-btn" onclick="switchCard('card2')">五行大运</button>
-      <button class="card-nav-btn" onclick="switchCard('card3')">事件锚点</button>
-      <button class="card-nav-btn" onclick="switchCard('card4')">先天能力</button>
-      <button class="card-nav-btn" onclick="switchCard('card5')">近未来信号</button>
-      <button class="card-nav-btn" onclick="switchCard('card6')">会话解答</button>
+      <button class="card-nav-btn on" onclick="switchCard('card1', this)">命盘信息</button>
+      <button class="card-nav-btn" onclick="switchCard('card2', this)">五行大运</button>
+      <button class="card-nav-btn" onclick="switchCard('card3', this)">事件锚点</button>
+      <button class="card-nav-btn" onclick="switchCard('card4', this)">先天能力</button>
+      <button class="card-nav-btn" onclick="switchCard('card5', this)">近未来信号</button>
+      <button class="card-nav-btn" onclick="switchCard('card6', this)">会话解答</button>
     </div>
     
     <!-- 卡片1: 命盘信息填写页面 -->
