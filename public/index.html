@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -43,7 +43,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
 .bi-checkbox label{font-size:12px;color:var(--text);}
 .result-block{margin-top:15px;padding-top:15px;border-top:1px solid rgba(230,200,130,.09)}
 .result-title{font-size:14px;color:var(--gold);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:5px}
-.result-title::before{content:"?";font-size:16px}
+.result-title::before{content:"•";font-size:16px}
 .kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .kv-grid div{background:rgba(230,200,130,.04);border:1px solid rgba(230,200,130,.09);border-radius:8px;padding:8px}
 .kv-grid .key{font-size:11px;color:var(--text-f);margin-bottom:2px}
@@ -265,18 +265,18 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
 </head>
 
 <body>
-<div class="tb"><div class="tb-t">?? 御策司</div><div class="tb-d"><span id="lunarDate">丙午年四月廿四</span><span>·</span><span id="gregorianDate">2026年4月21日</span></div></div>
+<div class="tb"><div class="tb-t">☯️ 御策司</div><div class="tb-d"><span id="lunarDate">丙午年四月廿四</span><span>·</span><span id="gregorianDate">2026年4月21日</span></div></div>
 <div class="tt">
-  <div class="active" id="tab-chat" onclick="switchTab('chat')">?? 命理问答</div>
-  <div id="tab-divine" onclick="switchTab('divine')">?? 日常抉择</div>
-  <div id="tab-incense" onclick="switchTab('incense')">?? 上香供奉</div>
+  <div class="active" id="tab-chat" onclick="switchTab('chat')">🔮 命理问答</div>
+  <div id="tab-divine" onclick="switchTab('divine')">🎲 日常抉择</div>
+  <div id="tab-incense" onclick="switchTab('incense')">🔥 上香供奉</div>
 </div>
 
 <!-- PAGE1 -->
 <div class="pg on" id="page-chat">
 <div class="p1-inner">
   <div class="pc">
-    <div class="ph"><span class="ph-ic">??</span><span class="ph-t">命盘信息</span></div>
+    <div class="ph"><span class="ph-ic">📋</span><span class="ph-t">命盘信息</span></div>
     <div class="bg">
       <div class="bc"><div class="bl">年柱</div><div class="bv" id="baYear">—</div></div>
       <div class="bc"><div class="bl">月柱</div><div class="bv" id="baMonth">—</div></div>
@@ -290,7 +290,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
         <option value="lunar">阴历</option>
       </select>
       <select id="gender" class="bi-s">
-        <option value="male">?? 男</option><option value="female">???♀? 女</option>
+        <option value="male">🙎 男</option><option value="female">🙍‍♀️ 女</option>
       </select>
     </div>
     <div class="bi">
@@ -306,7 +306,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
         <input type="checkbox" id="useTrueSolar" checked>
         <label for="useTrueSolar">真太阳时修正</label>
       </div>
-      <button class="bt" onclick="updateBaZi()">?? 更新命盘</button>
+      <button class="bt" onclick="updateBaZi()">🔮 更新命盘</button>
     </div>
     <div class="bi" id="lunarDateRow" style="display: none;">
       <input type="number" id="lunarYear" value="1995" min="1900" max="2100" placeholder="农历年" class="bi-i">
@@ -323,10 +323,10 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
 
   <div class="mtw">
     <div class="mt">
-      <button class="on" onclick="setMode('bazi',this)">?? 八字命盘</button>
-      <button onclick="setMode('career',this)">?? 职业规划</button>
-      <button onclick="setMode('love',this)">?? 姻缘合盘</button>
-      <button onclick="setMode('fortune',this)">?? 今日运势</button>
+      <button class="on" onclick="setMode('bazi',this)">🔮 八字命盘</button>
+      <button onclick="setMode('career',this)">💼 职业规划</button>
+      <button onclick="setMode('love',this)">💕 姻缘合盘</button>
+      <button onclick="setMode('fortune',this)">📅 今日运势</button>
     </div>
   </div>
 
@@ -339,7 +339,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
 
   <!-- 详细结果显示区域 -->
   <div class="pc" id="detailedResults" style="display: none;">
-    <div class="ph"><span class="ph-ic">??</span><span class="ph-t">详细命盘分析</span></div>
+    <div class="ph"><span class="ph-ic">📊</span><span class="ph-t">详细命盘分析</span></div>
     
     <!-- 卡片切换导航 -->
     <div class="card-nav" style="display: flex; gap: 8px; margin: 16px 0; padding: 0 12px;">
@@ -449,7 +449,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
   
   <div class="cs" id="chatArea">
     <div class="es" id="emptyState">
-      <div class="es-g">??</div>
+      <div class="es-g">☯️</div>
       <div class="es-t">静心·问事</div>
       <div class="es-s">输入你的问题<br>或点击上方快捷问题开始</div>
     </div>
@@ -499,19 +499,19 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
     <div class="re">请先输入问题，再点击下方「请示」按钮</div>
   </div>
   <div class="gc">
-    <div class="gt">?? 掷杯流程</div>
+    <div class="gt">📖 掷杯流程</div>
     <div class="gs">
       <div><div class="gn">①</div><div>在心中默念你的问题，越具体越好</div></div>
       <div><div class="gn">②</div><div>点击下方「请示」按钮，双手捧杯，心中保持虔诚</div></div>
-      <div><div class="gn">③</div><div>重复3次：<span class="ry">?? 阳杯=吉</span> / <span class="ri2">?? 阴杯=凶</span> / <span class="rx">?? 笑杯=重新请示</span></div></div>
+      <div><div class="gn">③</div><div>重复3次：<span class="ry">🌟 阳杯=吉</span> / <span class="ri2">🌙 阴杯=凶</span> / <span class="rx">😄 笑杯=重新请示</span></div></div>
       <div><div class="gn">④</div><div>综合3次结果，给出神谕解读</div></div>
     </div>
   </div>
   <div class="di">
     <textarea class="dt" id="divineQuestion" rows="2" placeholder="在此输入你的抉择问题，例如：我和前任还有缘分吗？"></textarea>
     <div style="display:flex; gap:10px; margin-top:10px">
-      <button class="br" style="flex:1" id="btnThrow" onclick="startDivine()">?? 請 示</button>
-      <button class="br rs" style="flex:1" onclick="resetDivine()">?? 重置</button>
+      <button class="br" style="flex:1" id="btnThrow" onclick="startDivine()">🙏 請 示</button>
+      <button class="br rs" style="flex:1" onclick="resetDivine()">🔄 重置</button>
     </div>
   </div>
 </div>
@@ -523,7 +523,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
 
   <!-- 标题 -->
   <div class="ih">
-    <div class="ih-o">??</div>
+    <div class="ih-o">🔥</div>
     <div class="ih-t">上香供奉</div>
     <div class="ih-s">选择神明 · 燃香祈愿 · 心诚则灵</div>
   </div>
@@ -531,49 +531,49 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
   <!-- 神仙下拉选卡（选中后 Tab 收起，显示选中神明大图） -->
   <div class="deity-tab-wrap">
     <button class="deity-tab-btn" id="deityTabBtn" onclick="toggleDeityPanel()">
-      <span id="deityTabLabel">?? 财神</span>
+      <span id="deityTabLabel">🧧 财神</span>
       <span class="deity-tab-arrow">▼</span>
     </button>
     <div class="deity-tab-panel" id="deityTabPanel">
       <div class="deity-tab-item sel" onclick="pickDeity('caishen',this)">
         <img class="deity-tab-img" src="/data/img/财神.png" alt="财神" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="deity-fb" style="display:none">??</div>
+        <div class="deity-fb" style="display:none">🧧</div>
         <div class="deity-tab-info"><div class="deity-tab-name">财神</div><div class="deity-tab-desc">招财进宝 · 1分钟</div></div>
-        <span class="deity-tab-sel">?</span>
+        <span class="deity-tab-sel">✓</span>
       </div>
       <div class="deity-tab-item" onclick="pickDeity('wushen',this)">
         <img class="deity-tab-img" src="/data/img/武神.png" alt="武神" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="deity-fb" style="display:none">??</div>
+        <div class="deity-fb" style="display:none">⚔️</div>
         <div class="deity-tab-info"><div class="deity-tab-name">武神</div><div class="deity-tab-desc">镇宅护身 · 1分钟</div></div>
         <span class="deity-tab-sel"></span>
       </div>
       <div class="deity-tab-item" onclick="pickDeity('yinyuan',this)">
         <img class="deity-tab-img" src="/data/img/月老（姻缘神）.png" alt="月老" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="deity-fb" style="display:none">??</div>
+        <div class="deity-fb" style="display:none">💕</div>
         <div class="deity-tab-info"><div class="deity-tab-name">月老</div><div class="deity-tab-desc">姻缘天定 · 1分钟</div></div>
         <span class="deity-tab-sel"></span>
       </div>
       <div class="deity-tab-item" onclick="pickDeity('yuhuang',this)">
         <img class="deity-tab-img" src="/data/img/玉皇大帝.png" alt="玉皇大帝" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="deity-fb" style="display:none">??</div>
+        <div class="deity-fb" style="display:none">👑</div>
         <div class="deity-tab-info"><div class="deity-tab-name">玉皇大帝</div><div class="deity-tab-desc">万神之主 · 1分钟</div></div>
         <span class="deity-tab-sel"></span>
       </div>
       <div class="deity-tab-item" onclick="pickDeity('rulai',this)">
         <img class="deity-tab-img" src="/data/img/如来.png" alt="如来" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="deity-fb" style="display:none">??</div>
+        <div class="deity-fb" style="display:none">☸️</div>
         <div class="deity-tab-info"><div class="deity-tab-name">如来</div><div class="deity-tab-desc">慈悲为怀 · 1分钟</div></div>
         <span class="deity-tab-sel"></span>
       </div>
       <div class="deity-tab-item" onclick="pickDeity('guanyin',this)">
         <img class="deity-tab-img" src="/data/img/观世音.png" alt="观世音" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="deity-fb" style="display:none">??</div>
+        <div class="deity-fb" style="display:none">🪷</div>
         <div class="deity-tab-info"><div class="deity-tab-name">观世音</div><div class="deity-tab-desc">大慈大悲 · 1分钟</div></div>
         <span class="deity-tab-sel"></span>
       </div>
       <div class="deity-tab-item" onclick="pickDeity('mazu',this)">
         <img class="deity-tab-img" src="/data/img/妈祖.png" alt="妈祖" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="deity-fb" style="display:none">??</div>
+        <div class="deity-fb" style="display:none">🌊</div>
         <div class="deity-tab-info"><div class="deity-tab-name">妈祖</div><div class="deity-tab-desc">海上女神 · 1分钟</div></div>
         <span class="deity-tab-sel"></span>
       </div>
@@ -584,7 +584,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
   <div class="deity-showcase" id="deityShowcase">
     <div class="deity-img-wrap" id="deityImgWrap">
       <img id="deityShowImg" src="/data/img/财神.png" alt="财神">
-      <div class="deity-fb" id="deityShowFb" style="display:none">??</div>
+      <div class="deity-fb" id="deityShowFb" style="display:none">🧧</div>
     </div>
     
   </div>
@@ -641,7 +641,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
     </div>
     <!-- 燃香进度 -->
     <div class="bpw" id="burnProgressWrap">
-      <div class="bpl"><span id="burnDeityLabel">?? 财神</span><span id="burnPct">100%</span></div>
+      <div class="bpl"><span id="burnDeityLabel">🧧 财神</span><span id="burnPct">100%</span></div>
       <div class="bb"><div class="bf" id="burnBarFill"></div></div>
       <div class="bti"><span id="burnElapsed">可随时上香</span><span id="burnRemaining"></span></div>
     </div>
@@ -649,7 +649,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
 
   <!-- 燃尽提示 -->
   <div class="bc2" id="burnComplete">
-    <div class="bc2-ic">???</div>
+    <div class="bc2-ic">🕯️</div>
     <div class="bc2-t">香已燃尽</div>
     <div class="bc2-s">神明已收到你的诚心供奉</div>
   </div>
@@ -657,7 +657,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
   <!-- 上香按钮 -->
   <div class="inc-btn-wrap">
     <button class="bi2" id="btnIncense" onclick="lightIncense()">
-      <span class="bi2-ic">??</span>
+      <span class="bi2-ic">🔥</span>
       <span class="bi2-txt" id="btnIncenseTxt">上香供奉</span>
     </button>
     <div class="in-t">燃香期间不可更换神明</div>
@@ -667,7 +667,7 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
 
 <!-- 圣杯投掷遮罩 -->
 <div class="to" id="throwOverlay">
-  <div class="sc">??</div>
+  <div class="sc">🎲</div>
   <div class="to-t" id="throwOverlayText">心中默念问题...</div>
 </div>
 
@@ -675,6 +675,5 @@ select.bi-s option{background:#0a1422;color:var(--gold)}
 </div>
 </body>
 </html>
-
 
 
