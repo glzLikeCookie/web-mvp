@@ -137,37 +137,45 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && url.pathname === '/api/session/init') {
-      const body = await readJson(req);
-      const before = getSession(body.sessionId || '');
-      const session = upsertSession({
-        sessionId: body.sessionId || '',
-        userId: body.userId || '',
-        scene: body.scene || 'bazi',
-        birthInfo: body.birthInfo || {},
-        tempData: body.tempData,
-      });
-      logEvent({
-        sessionId: session.sessionId,
-        version: session.version,
-        eventType: before ? 'session_loaded' : 'session_created',
-        payload: {
-          scene: session.scene,
-          hasBirthDate: Boolean(session.contextSnapshot && session.contextSnapshot.birthInfo && session.contextSnapshot.birthInfo.birthDate),
-        },
-      });
-      if (before && before.scene !== session.scene) {
+      try {
+        const body = await readJson(req);
+        const before = getSession(body.sessionId || '');
+        const session = upsertSession({
+          sessionId: body.sessionId || '',
+          userId: body.userId || '',
+          scene: body.scene || 'bazi',
+          birthInfo: body.birthInfo || {},
+          tempData: body.tempData,
+        });
         logEvent({
           sessionId: session.sessionId,
           version: session.version,
-          eventType: 'scene_changed',
-          payload: { from: before.scene, to: session.scene },
+          eventType: before ? 'session_loaded' : 'session_created',
+          payload: {
+            scene: session.scene,
+            hasBirthDate: Boolean(session.contextSnapshot && session.contextSnapshot.birthInfo && session.contextSnapshot.birthInfo.birthDate),
+          },
+        });
+        if (before && before.scene !== session.scene) {
+          logEvent({
+            sessionId: session.sessionId,
+            version: session.version,
+            eventType: 'scene_changed',
+            payload: { from: before.scene, to: session.scene },
+          });
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          sessionId: session.sessionId,
+          session,
+        });
+      } catch (err) {
+        console.error('[session/init] error:', err);
+        return sendJson(res, 500, {
+          ok: false,
+          error: err && err.message ? err.message : 'session init failed',
         });
       }
-      return sendJson(res, 200, {
-        ok: true,
-        sessionId: session.sessionId,
-        session,
-      });
     }
 
     if (req.method === 'POST' && url.pathname === '/api/session/new') {
