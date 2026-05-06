@@ -13,6 +13,6 @@
     "logs:summary": "node scripts/log_summary.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": "20.x"
   }
 }
