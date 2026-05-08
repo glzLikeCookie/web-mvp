@@ -4,7 +4,8 @@
   "private": true,
   "description": "AI命理师网页端 MVP",
   "dependencies": {
-    "better-sqlite3": "^11.9.1"
+    "better-sqlite3": "^11.9.1",
+    "mystilight-8char": "^1.0.0"
   },
   "scripts": {
     "start": "node server.js",

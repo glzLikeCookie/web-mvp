@@ -104,6 +104,7 @@ const server = http.createServer(async (req, res) => {
           safetyGuardVersion: result.observability && result.observability.safetyGuardVersion,
           contextBuilderVersion: result.observability && result.observability.contextBuilderVersion,
           chartSummaryVersion: result.observability && result.observability.chartSummaryVersion,
+          baziEngineVersion: result.observability && result.observability.baziEngineVersion,
           followUpDetected: result.observability && result.observability.followUpDetected,
           consistencyAdjusted: result.observability && result.observability.consistencyAdjusted,
           elapsedMs: result.observability && result.observability.elapsedMs,

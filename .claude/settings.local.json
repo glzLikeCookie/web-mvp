@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"const m = require\\('mystilight-8char'\\); console.log\\('exports:', Object.keys\\(m\\)\\); const r = m.getCurrentEightCharJSON\\({ year: 1990, month: 6, day: 15, hour: 8, gender: 1 }\\); console.log\\('dayMaster:', r.pillars.dayMasterGan\\); console.log\\('pillars:', r.pillars.year.gan + r.pillars.year.zhi, r.pillars.month.gan + r.pillars.month.zhi, r.pillars.day.gan + r.pillars.day.zhi, r.pillars.time.gan + r.pillars.time.zhi\\); console.log\\('shenQiang:', r.yuanHaiZiping.shenQiang\\); console.log\\('shensha keys:', Object.keys\\(r.shensha || {}\\).length\\); console.log\\('wuXingPower:', r.wuXingPower\\);\")",
+      "Bash(node -e \"const { getCurrentEightCharJSON } = require\\('mystilight-8char'\\).default; const r = getCurrentEightCharJSON\\({ year: 1990, month: 6, day: 15, hour: 8, gender: 1 }\\); console.log\\('top-level keys:', Object.keys\\(r\\)\\); console.log\\('shensha keys:', Object.keys\\(r.shensha || {}\\)\\); console.log\\('currentYun keys:', Object.keys\\(r.currentYun || {}\\)\\); console.log\\('yuanHaiZiping keys:', Object.keys\\(r.yuanHaiZiping || {}\\)\\); console.log\\('shenQiang.judge:', r.yuanHaiZiping.shenQiang?.judge\\); console.log\\('dayunArr length:', r.dayunArr?.length\\); console.log\\('currentYun.daYun:', r.currentYun?.daYun?.ganZhi?.join\\(''\\)\\); console.log\\('currentYun.liuNian:', r.currentYun?.liuNian?.ganZhi?.join\\(''\\)\\); console.log\\('currentYun.liuYue:', r.currentYun?.liuYue?.ganZhi?.join\\(''\\)\\);\")",
+      "Bash(node -e ' *)",
+      "Bash(npm install *)",
+      "Bash(node --use-system-ca -e \"const { execSync } = require\\('child_process'\\); execSync\\('npx --use-system-ca prebuild-install', { cwd: 'node_modules/better-sqlite3', stdio: 'inherit' }\\)\")",
+      "Bash(node -e \"const p = require\\('./package-lock.json'\\); const b = p.packages && p.packages['node_modules/better-sqlite3']; console.log\\('version:', b?.version\\);\")",
+      "Bash(npm cache *)",
+      "Bash(node --use-system-ca node_modules/.bin/prebuild-install)",
+      "Bash(node --use-system-ca node_modules/prebuild-install/bin.js)",
+      "Bash(timeout 3 node server.js)",
+      "Bash(PORT=5174 node -e ' *)",
+      "Bash(PORT=5180 node server.js)",
+      "Bash(curl -s http://localhost:5180/)",
+      "Bash(curl -s http://localhost:5180/app.js)",
+      "Bash(curl -s http://localhost:5180/api/status)",
+      "Bash(kill %1)"
+    ]
+  }
+}
